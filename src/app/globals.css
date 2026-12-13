@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --violet: #5b21b6;
+  --jaune: #facc15;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1e1b4b;
+}
+
+@layer components {
+/* Tableaux du bulletin */
+.table-paie {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.table-paie th {
+  background: #ede9fe;
+  color: #4c1d95;
+  font-weight: 700;
+  text-align: left;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.table-paie td {
+  padding: 2.5px 8px;
+  border-bottom: 1px solid #f1edfd;
+}
+.table-paie .ligne-total td {
+  font-weight: 700;
+  border-top: 2px solid var(--violet);
+  border-bottom: none;
+  color: #3b0764;
+}
+.table-compacte {
+  font-size: 10.5px;
+}
+
+/* Texte retouchable dans l'aperçu */
+.editable {
+  border-radius: 2px;
+  outline: none;
+}
+.editable:hover {
+  background: #fef9c3;
+}
+.editable:focus {
+  background: #fef08a;
+  box-shadow: 0 0 0 1px var(--jaune);
+}
+
+}
+
+/* Impression A4 */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .bulletin {
+    box-shadow: none !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    padding: 10mm 12mm !important;
+  }
+  .editable:hover,
+  .editable:focus {
+    background: transparent;
+    box-shadow: none;
+  }
+  .saut-page {
+    break-after: page;
+  }
+  .saut-page:last-child {
+    break-after: auto;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
