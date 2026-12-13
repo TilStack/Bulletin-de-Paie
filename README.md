@@ -2,7 +2,7 @@
 
 Application web open source pour générer des bulletins de paie conformes au droit camerounais (CNPS, IRPP, CAC, CFC, RAV, TDL), les modifier librement et les imprimer en PDF. Tout tourne dans le navigateur : aucune donnée ne quitte votre poste.
 
-> Projet en cours : moteur de calcul testé et interface fonctionnelle (saisie, aperçu retouchable, impression PDF, plusieurs salariés).
+> Projet en cours : moteur de calcul testé et interface fonctionnelle (saisie, aperçu retouchable, palettes de couleurs, impression PDF, plusieurs salariés).
 
 ## Démarrer
 

@@ -5,6 +5,7 @@ import type {
   Rubrique,
   SecteurSmig,
 } from "@/lib/paie";
+import { themeParDefaut, type Theme } from "@/lib/theme";
 
 export interface InfosEmployeur {
   raisonSociale: string;
@@ -48,6 +49,8 @@ export interface EtatApp {
   periode: Periode;
   salaries: Salarie[];
   selection: string;
+  /** Palette du bulletin et de l'app. Absente des anciennes sauvegardes. */
+  theme?: Theme;
 }
 
 export const CLE_STOCKAGE = "bulletin-de-paie:v1";
@@ -108,6 +111,7 @@ export function etatInitial(): EtatApp {
     periode: { mois: moisCourant(), datePaiement: "" },
     salaries: [s],
     selection: s.id,
+    theme: themeParDefaut,
   };
 }
 

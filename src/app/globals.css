@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
-:root {
-  --violet: #5b21b6;
-  --jaune: #facc15;
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: #1e1b4b;
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 @layer components {
@@ -18,8 +21,8 @@ body {
   font-size: 11.5px;
 }
 .table-paie th {
-  background: #ede9fe;
-  color: #4c1d95;
+  background: var(--b-teinte);
+  color: var(--b-fonce);
   font-weight: 700;
   text-align: left;
   padding: 4px 8px;
@@ -29,13 +32,13 @@ body {
 }
 .table-paie td {
   padding: 2.5px 8px;
-  border-bottom: 1px solid #f1edfd;
+  border-bottom: 1px solid var(--b-teinte);
 }
 .table-paie .ligne-total td {
   font-weight: 700;
-  border-top: 2px solid var(--violet);
+  border-top: 2px solid var(--b-primaire);
   border-bottom: none;
-  color: #3b0764;
+  color: var(--b-fonce);
 }
 .table-compacte {
   font-size: 10.5px;
@@ -47,11 +50,11 @@ body {
   outline: none;
 }
 .editable:hover {
-  background: #fef9c3;
+  background: color-mix(in srgb, var(--b-accent) 25%, white);
 }
 .editable:focus {
-  background: #fef08a;
-  box-shadow: 0 0 0 1px var(--jaune);
+  background: color-mix(in srgb, var(--b-accent) 45%, white);
+  box-shadow: 0 0 0 1px var(--b-accent);
 }
 
 }
@@ -70,10 +73,20 @@ body {
   .no-print {
     display: none !important;
   }
-  main {
+  main,
+  .apercu-cadre {
     padding: 0 !important;
+    margin: 0 !important;
     height: auto !important;
     overflow: visible !important;
+    background: none !important;
+    border-radius: 0 !important;
+    position: static !important;
+  }
+  body > div > div {
+    display: block !important;
+    padding: 0 !important;
+    max-width: none !important;
   }
   .bulletin {
     box-shadow: none !important;
@@ -96,4 +109,16 @@ body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* Couleurs par défaut ; la palette choisie les remplace via variablesTheme() */
+:root {
+  --b-primaire: #5b21b6;
+  --b-accent: #facc15;
+  --b-sur-primaire: #fff;
+  --b-sur-accent: #111;
+  --b-teinte: color-mix(in srgb, #5b21b6 9%, white);
+  --b-ligne: color-mix(in srgb, #5b21b6 18%, white);
+  --b-doux: color-mix(in srgb, #5b21b6 65%, #6b7280);
+  --b-fonce: color-mix(in srgb, #5b21b6 80%, black);
 }

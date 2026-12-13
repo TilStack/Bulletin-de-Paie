@@ -13,22 +13,22 @@ import {
 type Maj = (f: (e: EtatApp) => EtatApp) => void;
 
 const champ =
-  "w-full rounded-md border border-violet-200 bg-white px-2 py-1.5 text-sm outline-none focus:border-violet-600 focus:ring-2 focus:ring-yellow-300";
+  "w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--b-primaire)] focus:ring-2 focus:ring-[var(--b-teinte)]";
 
 function Bloc({ titre, children, ouvert = true }: { titre: string; children: ReactNode; ouvert?: boolean }) {
   return (
-    <details open={ouvert} className="group rounded-lg border border-violet-200 bg-white shadow-sm">
-      <summary className="cursor-pointer select-none rounded-lg px-4 py-2.5 text-sm font-semibold text-violet-900 marker:text-yellow-500 group-open:border-b group-open:border-violet-100">
+    <details open={ouvert} className="group rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <summary className="cursor-pointer select-none rounded-2xl px-5 py-3.5 text-[15px] font-semibold text-neutral-900 marker:text-[var(--b-primaire)] group-open:border-b group-open:border-neutral-100">
         {titre}
       </summary>
-      <div className="space-y-3 p-4">{children}</div>
+      <div className="space-y-3 px-5 pb-5 pt-4">{children}</div>
     </details>
   );
 }
 
 function Texte({ label, valeur, onChange, type = "text" }: { label: string; valeur: string; onChange: (v: string) => void; type?: string }) {
   return (
-    <label className="block text-xs text-violet-900/80">
+    <label className="block text-xs text-neutral-600">
       {label}
       <input type={type} className={`${champ} mt-1`} value={valeur} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -37,7 +37,7 @@ function Texte({ label, valeur, onChange, type = "text" }: { label: string; vale
 
 function Nombre({ label, valeur, onChange }: { label: string; valeur: number; onChange: (v: number) => void }) {
   return (
-    <label className="block text-xs text-violet-900/80">
+    <label className="block text-xs text-neutral-600">
       {label}
       <input
         type="number"
@@ -88,7 +88,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
           <Texte label="Effectif" valeur={etat.employeur.effectif} onChange={(v) => majEmployeur({ effectif: v })} />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-violet-900/80">
+          <label className="block text-xs text-neutral-600">
             Taux accidents du travail
             <select className={`${champ} mt-1`} value={etat.employeur.tauxAccidentsTravail} onChange={(e) => majEmployeur({ tauxAccidentsTravail: Number(e.target.value) })}>
               <option value={0.0175}>1,75 % (risque faible)</option>
@@ -96,7 +96,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
               <option value={0.05}>5 % (risque élevé)</option>
             </select>
           </label>
-          <label className="block text-xs text-violet-900/80">
+          <label className="block text-xs text-neutral-600">
             Régime
             <select
               className={`${champ} mt-1`}
@@ -129,7 +129,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
 
       <Bloc titre="Éléments de rémunération">
         {s.rubriques.map((r) => (
-          <div key={r.id} className="rounded-md border border-violet-100 bg-violet-50/50 p-2">
+          <div key={r.id} className="rounded-xl border border-neutral-100 bg-neutral-50 p-2.5">
             <div className="flex gap-2">
               <input className={champ} value={r.libelle} onChange={(e) => majRubrique(r.id, { libelle: e.target.value })} aria-label="Libellé" />
               <input
@@ -142,29 +142,32 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
               />
               <button
                 type="button"
-                className="rounded-md px-2 text-violet-400 hover:bg-violet-100 hover:text-violet-800"
+                className="rounded-md px-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800"
                 onClick={() => majSalarie((x) => ({ ...x, rubriques: x.rubriques.filter((y) => y.id !== r.id) }))}
                 aria-label="Supprimer"
               >
                 ✕
               </button>
             </div>
-            <div className="mt-1.5 flex gap-4 text-xs text-violet-900/80">
-              <label className="flex items-center gap-1"><input type="checkbox" className="accent-violet-700" checked={r.soumisCnps} onChange={(e) => majRubrique(r.id, { soumisCnps: e.target.checked })} /> Soumis CNPS</label>
-              <label className="flex items-center gap-1"><input type="checkbox" className="accent-violet-700" checked={r.soumisImpot} onChange={(e) => majRubrique(r.id, { soumisImpot: e.target.checked })} /> Soumis impôt</label>
-              <label className="flex items-center gap-1"><input type="checkbox" className="accent-violet-700" checked={!!r.salaireBase} onChange={(e) => majRubrique(r.id, { salaireBase: e.target.checked })} /> Salaire de base</label>
+            <div className="mt-1.5 flex gap-4 text-xs text-neutral-600">
+              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisCnps} onChange={(e) => majRubrique(r.id, { soumisCnps: e.target.checked })} /> Soumis CNPS</label>
+              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisImpot} onChange={(e) => majRubrique(r.id, { soumisImpot: e.target.checked })} /> Soumis impôt</label>
+              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={!!r.salaireBase} onChange={(e) => majRubrique(r.id, { salaireBase: e.target.checked })} /> Salaire de base</label>
             </div>
           </div>
         ))}
+        <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Ajouter une rubrique</p>
         <div className="flex flex-wrap gap-2">
           {modeles.map((m) => (
             <button
               key={m.libelle}
               type="button"
-              className="rounded-full border border-violet-300 px-3 py-1 text-xs text-violet-800 hover:border-yellow-400 hover:bg-yellow-100"
+              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1 text-xs text-neutral-800 hover:border-[var(--b-primaire)] hover:bg-[var(--b-teinte)]"
               onClick={() => majSalarie((x) => ({ ...x, rubriques: [...x.rubriques, { ...m, id: nouvelId() }] }))}
+              title={m.soumisImpot ? "Soumis CNPS et impôt" : "Non soumis"}
             >
-              + {m.libelle}
+              {m.libelle}
+              <span className={`h-1.5 w-1.5 rounded-full ${m.soumisImpot ? "bg-emerald-500" : "bg-neutral-300"}`} />
             </button>
           ))}
         </div>
@@ -189,7 +192,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
             />
             <button
               type="button"
-              className="rounded-md px-2 text-violet-400 hover:bg-violet-100 hover:text-violet-800"
+              className="rounded-md px-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800"
               onClick={() => majSalarie((x) => ({ ...x, retenuesDiverses: x.retenuesDiverses.filter((y) => y.id !== d.id) }))}
               aria-label="Supprimer"
             >
@@ -199,7 +202,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
         ))}
         <button
           type="button"
-          className="rounded-full border border-violet-300 px-3 py-1 text-xs text-violet-800 hover:border-yellow-400 hover:bg-yellow-100"
+          className="rounded-full border border-neutral-200 px-3 py-1 text-xs text-neutral-800 hover:border-[var(--b-primaire)] hover:bg-[var(--b-teinte)]"
           onClick={() => majSalarie((x) => ({ ...x, retenuesDiverses: [...x.retenuesDiverses, { id: nouvelId(), libelle: "Avance sur salaire", montant: 0 }] }))}
         >
           + Retenue
@@ -207,7 +210,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
       </Bloc>
 
       <Bloc titre="Cumuls antérieurs de l'année (facultatif)" ouvert={false}>
-        <p className="text-xs text-violet-900/70">Totaux de janvier au mois précédent. Ils s&apos;ajoutent à ce mois dans les cumuls du bulletin.</p>
+        <p className="text-xs text-neutral-500">Totaux de janvier au mois précédent. Ils s&apos;ajoutent à ce mois dans les cumuls du bulletin.</p>
         <div className="grid grid-cols-2 gap-3">
           <Nombre label="Brut" valeur={s.cumulsPrecedents.brut} onChange={(v) => majCumul("brut", v)} />
           <Nombre label="Imposable" valeur={s.cumulsPrecedents.imposable} onChange={(v) => majCumul("imposable", v)} />

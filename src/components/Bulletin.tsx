@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { ResultatCalcul } from "@/lib/paie";
 import type { InfosEmployeur, Periode, Salarie } from "@/lib/etat";
 import { dateFr, fcfa, libelleMois, pourcent } from "@/lib/format";
+import { variablesTheme, type Theme } from "@/lib/theme";
 
 /** Texte retouchable à la main dans l'aperçu, juste avant l'impression. */
 function E({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -17,7 +18,7 @@ function E({ children, className = "" }: { children: ReactNode; className?: stri
 function Champ({ label, valeur }: { label: string; valeur: string }) {
   return (
     <div className="flex gap-2 text-[11px] leading-[17px]">
-      <span className="w-28 shrink-0 text-violet-900/70">{label}</span>
+      <span className="w-28 shrink-0 text-[var(--b-doux)]">{label}</span>
       <E className="font-medium">{valeur || " "}</E>
     </div>
   );
@@ -28,25 +29,26 @@ interface Props {
   periode: Periode;
   salarie: Salarie;
   resultat: ResultatCalcul;
+  theme: Theme;
 }
 
-export function Bulletin({ employeur, periode, salarie, resultat: r }: Props) {
+export function Bulletin({ employeur, periode, salarie, resultat: r, theme }: Props) {
   return (
-    <article className="bulletin mx-auto w-[210mm] min-h-[297mm] bg-white p-[12mm] text-[12px] text-slate-900 shadow-xl print:shadow-none">
-      <header className="flex items-stretch justify-between overflow-hidden rounded-md">
-        <div className="flex-1 bg-violet-800 px-4 py-3 text-white">
+    <article style={variablesTheme(theme)} className="bulletin mx-auto w-[210mm] min-h-[297mm] bg-white p-[12mm] text-[12px] text-slate-900 shadow-xl print:shadow-none">
+      <header className="flex items-stretch justify-between overflow-hidden rounded-xl">
+        <div className="flex-1 bg-[var(--b-primaire)] px-5 py-4 text-[var(--b-sur-primaire)]">
           <E className="block text-lg font-bold tracking-wide">BULLETIN DE PAIE</E>
-          <E className="block text-sm text-violet-100">Période : {libelleMois(periode.mois)}</E>
+          <E className="block text-sm opacity-85">Période : {libelleMois(periode.mois)}</E>
         </div>
-        <div className="flex w-44 flex-col justify-center bg-yellow-400 px-4 py-3 text-violet-950">
+        <div className="flex w-44 flex-col justify-center bg-[var(--b-accent)] px-4 py-3 text-[var(--b-sur-accent)]">
           <span className="text-[10px] uppercase tracking-wider">Date de paiement</span>
           <E className="font-semibold">{dateFr(periode.datePaiement) || " "}</E>
         </div>
       </header>
 
       <section className="mt-4 grid grid-cols-2 gap-4">
-        <div className="rounded-md border border-violet-200 p-3">
-          <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-violet-800">Employeur</h3>
+        <div className="rounded-xl border border-[var(--b-ligne)] p-3">
+          <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-primaire)]">Employeur</h3>
           <E className="block text-sm font-semibold">{employeur.raisonSociale}</E>
           <Champ label="Adresse" valeur={employeur.adresse} />
           <Champ label="NIU" valeur={employeur.niu} />
@@ -54,8 +56,8 @@ export function Bulletin({ employeur, periode, salarie, resultat: r }: Props) {
           <Champ label="Activité" valeur={employeur.activite} />
           <Champ label="Effectif" valeur={employeur.effectif} />
         </div>
-        <div className="rounded-md border border-violet-200 p-3">
-          <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-violet-800">Salarié</h3>
+        <div className="rounded-xl border border-[var(--b-ligne)] p-3">
+          <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-primaire)]">Salarié</h3>
           <E className="block text-sm font-semibold">{salarie.nom}</E>
           <Champ label="Matricule" valeur={salarie.matricule} />
           <Champ label="N° CNPS" valeur={salarie.numeroCnps} />
@@ -117,7 +119,7 @@ export function Bulletin({ employeur, periode, salarie, resultat: r }: Props) {
         </tbody>
       </table>
 
-      <div className="mt-3 flex items-center justify-between rounded-md bg-yellow-400 px-4 py-3 text-violet-950">
+      <div className="mt-3 flex items-center justify-between rounded-md bg-[var(--b-accent)] px-4 py-3 text-[var(--b-sur-accent)]">
         <span className="text-sm font-bold uppercase tracking-wider">Net à payer</span>
         <E className="text-2xl font-extrabold">{fcfa(r.netAPayer)} FCFA</E>
       </div>
@@ -172,12 +174,12 @@ export function Bulletin({ employeur, periode, salarie, resultat: r }: Props) {
 
       <footer className="mt-5 grid grid-cols-2 gap-8 text-[11px]">
         <div>
-          <p className="text-violet-900/70">Signature de l&apos;employeur</p>
-          <div className="mt-8 border-t border-violet-200" />
+          <p className="text-[var(--b-doux)]">Signature de l&apos;employeur</p>
+          <div className="mt-8 border-t border-[var(--b-ligne)]" />
         </div>
         <div>
-          <p className="text-violet-900/70">Signature du salarié</p>
-          <div className="mt-8 border-t border-violet-200" />
+          <p className="text-[var(--b-doux)]">Signature du salarié</p>
+          <div className="mt-8 border-t border-[var(--b-ligne)]" />
         </div>
       </footer>
       <p className="mt-3 text-center text-[9px] text-slate-400">
