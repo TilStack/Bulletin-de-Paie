@@ -4,6 +4,15 @@ Application web open source pour générer des bulletins de paie conformes au dr
 
 > Projet en cours : moteur de calcul testé et interface fonctionnelle (saisie, aperçu retouchable, palettes de couleurs, impression PDF, plusieurs salariés).
 
+## Fonctionnalités
+
+- 4 modèles de bulletin : Classique et Épuré (gratuits), Moderne et Prestige (premium, avec logo).
+- 8 palettes de couleurs et couleurs sur mesure.
+- Téléchargement PDF direct (un bulletin ou tous), ou impression.
+- Mode simulation pour estimer un net : filigrane « Simulation · sans valeur » et aucun identifiant officiel. Il ne produit pas de document utilisable comme bulletin de paie.
+
+Les modèles premium sont visibles en aperçu ; leur export est bloqué tant que l'offre payante n'est pas branchée. Une instance auto-hébergée peut les débloquer avec `NEXT_PUBLIC_PREMIUM_LIBRE=1`.
+
 ## Démarrer
 
 ```bash

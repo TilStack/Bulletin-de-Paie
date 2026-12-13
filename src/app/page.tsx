@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bulletin } from "@/components/Bulletin";
+import { ChoixModele } from "@/components/ChoixModele";
+import { modeleParId } from "@/components/modeles";
+import { telechargerPdf } from "@/lib/pdf";
+import { premiumDebloque } from "@/lib/premium";
 import { Editeur } from "@/components/Editeur";
 import { calculerPour } from "@/lib/bulletin";
 import { CLE_STOCKAGE, estEtatValide, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
@@ -14,6 +17,9 @@ export default function Page() {
   const [etat, setEtat] = useState<EtatApp | null>(null);
   const [impression, setImpression] = useState<"un" | "tous">("un");
   const fichier = useRef<HTMLInputElement>(null);
+  const apercu = useRef<HTMLDivElement>(null);
+  const lot = useRef<HTMLDivElement>(null);
+  const [export_, setExport] = useState<"aucun" | "un" | "tous">("aucun");
 
   // Chargement depuis le navigateur, après hydratation.
   useEffect(() => {
@@ -48,14 +54,35 @@ export default function Page() {
   if (!etat) return <main className="grid min-h-screen place-items-center text-neutral-500">Chargement…</main>;
 
   const maj = (f: (e: EtatApp) => EtatApp) => setEtat((e) => (e ? f(e) : e));
+  const verrouille = modeleParId(etat.modele).premium && !premiumDebloque();
   const salarie = etat.salaries.find((s) => s.id === etat.selection) ?? etat.salaries[0];
   const resultat = resultats.get(salarie.id)!;
   // Toute modification du formulaire régénère l'aperçu et efface les retouches manuelles.
-  const cleApercu = JSON.stringify([etat.employeur, etat.periode, salarie]);
+  const cleApercu = JSON.stringify([etat.employeur, etat.periode, salarie, etat.modele, etat.simulation, etat.logo]);
 
   const imprimer = (mode: "un" | "tous") => {
+    if (verrouille) return;
     setImpression(mode);
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  };
+
+  const nomPdf = (s = salarie) =>
+    `${etat.simulation ? "simulation" : "bulletin"}-${etat.periode.mois}-${s.nom.trim().replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "salarie"}.pdf`;
+
+  const telecharger = async (mode: "un" | "tous") => {
+    if (verrouille || export_ !== "aucun") return;
+    setExport(mode);
+    try {
+      if (mode === "tous") await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const racine = mode === "un" ? apercu.current : lot.current;
+      const feuilles = [...(racine?.querySelectorAll<HTMLElement>(".bulletin") ?? [])];
+      await telechargerPdf(feuilles, mode === "un" ? nomPdf() : `${etat.simulation ? "simulations" : "bulletins"}-${etat.periode.mois}.pdf`);
+    } catch (e) {
+      console.error(e);
+      window.alert("Le PDF n'a pas pu être généré. Utilise « Imprimer » puis « Enregistrer en PDF ».");
+    } finally {
+      setExport("aucun");
+    }
   };
 
   const exporter = () => {
@@ -97,6 +124,10 @@ export default function Page() {
   };
 
   const theme = themeValide(etat.theme);
+  const infoModele = modeleParId(etat.modele);
+  const Modele = infoModele.composant;
+  const simulation = !!etat.simulation;
+  const premiumLibre = premiumDebloque();
   const pilule = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition";
 
   return (
@@ -129,9 +160,13 @@ export default function Page() {
                 e.target.value = "";
               }}
             />
-            <button className={`${pilule} bg-[var(--b-primaire)] text-[var(--b-sur-primaire)] shadow-sm hover:opacity-90`} onClick={() => imprimer("un")}>
+            <button className={`${pilule} border border-neutral-200 text-neutral-700 hover:border-neutral-400 disabled:opacity-40`} disabled={verrouille} onClick={() => imprimer("un")} title="Imprimer">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></svg>
-              Imprimer / PDF
+              <span className="hidden sm:inline">Imprimer</span>
+            </button>
+            <button className={`${pilule} bg-[var(--b-primaire)] text-[var(--b-sur-primaire)] shadow-sm hover:opacity-90 disabled:opacity-50`} disabled={verrouille || export_ !== "aucun"} onClick={() => void telecharger("un")}>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" /></svg>
+              {export_ === "un" ? "Génération…" : "Télécharger PDF"}
             </button>
           </div>
         </nav>
@@ -179,11 +214,24 @@ export default function Page() {
             <div className="mt-3 flex gap-2 border-t border-neutral-100 pt-3 text-xs">
               <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400" onClick={dupliquerSalarie}>Dupliquer</button>
               <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400 disabled:opacity-40" disabled={etat.salaries.length === 1} onClick={supprimerSalarie}>Supprimer</button>
-              <button className="ml-auto rounded-full bg-neutral-950 px-3 py-1 font-medium text-white hover:bg-neutral-800" onClick={() => imprimer("tous")} title="Un bulletin par page, sans les retouches manuelles">
-                Imprimer tous ({etat.salaries.length})
+              <button className="ml-auto rounded-full bg-neutral-950 px-3 py-1 font-medium text-white hover:bg-neutral-800 disabled:opacity-40" disabled={verrouille || export_ !== "aucun"} onClick={() => void telecharger("tous")} title="Un bulletin par page, sans les retouches manuelles">
+                {export_ === "tous" ? "Génération…" : `PDF de tous (${etat.salaries.length})`}
+              </button>
+              <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400 disabled:opacity-40" disabled={verrouille} onClick={() => imprimer("tous")} title="Imprimer un bulletin par page">
+                Imprimer tous
               </button>
             </div>
           </div>
+
+          <ChoixModele
+            modele={infoModele.id}
+            simulation={simulation}
+            logo={etat.logo}
+            premiumLibre={premiumLibre}
+            onModele={(id) => maj((e) => ({ ...e, modele: id }))}
+            onSimulation={(v) => maj((e) => ({ ...e, simulation: v }))}
+            onLogo={(logo) => maj((e) => ({ ...e, logo }))}
+          />
 
           <div id="couleurs">
             <Palettes theme={theme} onChange={(t) => maj((e) => ({ ...e, theme: t }))} />
@@ -209,20 +257,34 @@ export default function Page() {
               {resultat.avertissements.map((a: string) => <p key={a}>{a}</p>)}
             </div>
           )}
+          {verrouille && (
+            <div className="no-print mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-neutral-950 px-4 py-3 text-sm text-white">
+              <span className="rounded-full bg-[var(--b-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Premium</span>
+              <span className="flex-1">Le modèle {infoModele.nom} est en aperçu. Son impression et son export PDF arrivent avec l&apos;offre premium.</span>
+              <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => maj((e) => ({ ...e, modele: "classique" }))}>Revenir au Classique</button>
+            </div>
+          )}
           <div className="apercu-cadre overflow-x-auto rounded-3xl bg-neutral-100 p-4 sm:p-8 lg:sticky lg:top-24">
-            <div className={impression === "tous" ? "hidden" : ""}>
-              <Bulletin key={cleApercu} theme={theme} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
+            <div ref={apercu} className={impression === "tous" ? "hidden" : ""}>
+              <Modele key={cleApercu} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
             </div>
             {impression === "tous" && (
               <div className="hidden print:block">
                 {etat.salaries.map((s) => (
                   <div key={s.id} className="saut-page">
-                    <Bulletin theme={theme} employeur={etat.employeur} periode={etat.periode} salarie={s} resultat={resultats.get(s.id)!} />
+                    <Modele theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={s} resultat={resultats.get(s.id)!} />
                   </div>
                 ))}
               </div>
             )}
           </div>
+          {export_ === "tous" && (
+            <div ref={lot} aria-hidden className="no-print fixed left-[-10000px] top-0">
+              {etat.salaries.map((s) => (
+                <Modele key={s.id} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={s} resultat={resultats.get(s.id)!} />
+              ))}
+            </div>
+          )}
         </main>
       </div>
 

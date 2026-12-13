@@ -1,0 +1,141 @@
+"use client";
+
+import { modeles, type IdModele } from "@/components/modeles";
+
+interface Props {
+  modele: IdModele;
+  simulation: boolean;
+  logo?: string;
+  premiumLibre: boolean;
+  onModele: (id: IdModele) => void;
+  onSimulation: (v: boolean) => void;
+  onLogo: (dataUrl?: string) => void;
+}
+
+/** Vignette schématique de la mise en page de chaque modèle. */
+function Vignette({ id }: { id: IdModele }) {
+  const p = "bg-[var(--b-primaire)]";
+  const a = "bg-[var(--b-accent)]";
+  const l = "bg-neutral-200";
+  if (id === "moderne")
+    return (
+      <div className="flex h-full gap-1">
+        <div className={`flex w-1/3 flex-col justify-end rounded-sm ${p} p-0.5`}><div className={`h-2 rounded-sm ${a}`} /></div>
+        <div className="flex flex-1 flex-col gap-0.5">{[0, 1, 2, 3, 4].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}</div>
+      </div>
+    );
+  if (id === "epure")
+    return (
+      <div className="flex h-full flex-col gap-0.5">
+        <div className="h-1.5 w-1/2 rounded-sm bg-neutral-800" />
+        <div className={`h-px ${p}`} />
+        {[0, 1, 2, 3].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}
+        <div className="mt-auto h-1.5 border-y border-neutral-800" />
+      </div>
+    );
+  if (id === "prestige")
+    return (
+      <div className="flex h-full flex-col items-center gap-0.5">
+        <div className="h-0.5 w-full rounded-full bg-[linear-gradient(90deg,var(--b-primaire),var(--b-accent))]" />
+        <div className={`h-2 w-2 rounded-full ${p}`} />
+        <div className="h-1 w-1/2 rounded-sm bg-neutral-700" />
+        {[0, 1, 2].map((i) => <div key={i} className={`h-1 w-full rounded-sm ${l}`} />)}
+        <div className="mt-auto flex h-1.5 w-full gap-0.5"><div className={`flex-1 rounded-sm ${l}`} /><div className={`flex-1 rounded-sm ${p}`} /></div>
+      </div>
+    );
+  return (
+    <div className="flex h-full flex-col gap-0.5">
+      <div className="flex h-2.5 gap-0.5"><div className={`flex-1 rounded-sm ${p}`} /><div className={`w-1/4 rounded-sm ${a}`} /></div>
+      {[0, 1, 2, 3].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}
+      <div className={`mt-auto h-1.5 rounded-sm ${a}`} />
+    </div>
+  );
+}
+
+export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, onSimulation, onLogo }: Props) {
+  const lireLogo = (f: File) => {
+    if (f.size > 500_000) {
+      window.alert("Logo trop lourd : 500 Ko maximum.");
+      return;
+    }
+    const r = new FileReader();
+    r.onload = () => onLogo(String(r.result));
+    r.readAsDataURL(f);
+  };
+
+  return (
+    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <h2 className="mb-3 text-[15px] font-semibold text-neutral-900">Modèle de bulletin</h2>
+      <div className="grid grid-cols-2 gap-2.5">
+        {modeles.map((m) => {
+          const actif = m.id === modele;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onModele(m.id)}
+              aria-pressed={actif}
+              className={`group relative rounded-xl border p-2.5 text-left transition ${actif ? "border-[var(--b-primaire)] bg-[var(--b-teinte)] ring-1 ring-[var(--b-primaire)]" : "border-neutral-200 hover:border-neutral-400"}`}
+            >
+              <div className="aspect-[3/2] rounded-md border border-neutral-100 bg-white p-1.5 shadow-sm">
+                <Vignette id={m.id} />
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-1">
+                <span className="text-sm font-medium text-neutral-900">{m.nom}</span>
+                <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${m.premium ? "bg-neutral-950 text-[var(--b-accent)]" : "bg-emerald-50 text-emerald-700"}`}>
+                  {m.premium ? (premiumLibre ? "Premium" : "★ Premium") : "Gratuit"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-neutral-500">{m.description}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2.5">
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logo} alt="Logo" className="h-9 w-9 rounded-md object-contain" />
+        ) : (
+          <span className="grid h-9 w-9 place-items-center rounded-md bg-neutral-100 text-neutral-400">⬆</span>
+        )}
+        <div className="flex-1 text-xs">
+          <p className="font-medium text-neutral-800">Logo de l&apos;entreprise</p>
+          <p className="text-neutral-500">Modèles Moderne et Prestige · 500 Ko max</p>
+        </div>
+        <label className="cursor-pointer rounded-full border border-neutral-200 px-3 py-1 text-xs hover:border-neutral-400">
+          {logo ? "Changer" : "Ajouter"}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/svg+xml,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) lireLogo(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        {logo && (
+          <button type="button" className="text-xs text-neutral-400 hover:text-neutral-800" onClick={() => onLogo(undefined)} aria-label="Retirer le logo">
+            ✕
+          </button>
+        )}
+      </div>
+
+      <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-200 px-3 py-2.5 hover:border-neutral-400">
+        <span className="relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center">
+          <input type="checkbox" className="peer sr-only" checked={simulation} onChange={(e) => onSimulation(e.target.checked)} />
+          <span className="absolute inset-0 rounded-full bg-neutral-200 transition peer-checked:bg-red-600" />
+          <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4" />
+        </span>
+        <span className="text-xs">
+          <span className="block font-medium text-neutral-800">Mode simulation</span>
+          <span className="text-neutral-500">
+            Pour estimer un net (embauche, budget). Filigrane « Simulation · sans valeur » sur chaque page, sans NIU ni numéros CNPS.
+          </span>
+        </span>
+      </label>
+    </div>
+  );
+}

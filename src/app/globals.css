@@ -59,6 +59,19 @@ body {
 
 }
 
+/* Champs empilés (colonne latérale du modèle Moderne) */
+.champs-empiles > div {
+  flex-direction: column;
+  gap: 0 !important;
+  margin-bottom: 3px;
+}
+.champs-empiles > div > span:first-child {
+  width: auto !important;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 /* Impression A4 */
 @page {
   size: A4;
@@ -92,7 +105,12 @@ body {
     box-shadow: none !important;
     margin: 0 !important;
     min-height: 0 !important;
-    padding: 10mm 12mm !important;
+  }
+  .bulletin.modele-moderne {
+    min-height: 296mm !important;
+  }
+  .filigrane {
+    display: block !important;
   }
   .editable:hover,
   .editable:focus {

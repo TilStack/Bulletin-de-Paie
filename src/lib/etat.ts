@@ -51,6 +51,12 @@ export interface EtatApp {
   selection: string;
   /** Palette du bulletin et de l'app. Absente des anciennes sauvegardes. */
   theme?: Theme;
+  /** Identifiant du modèle de bulletin (voir components/modeles). */
+  modele?: string;
+  /** Mode simulation : filigrane « sans valeur » et pas d'identifiants officiels. */
+  simulation?: boolean;
+  /** Logo de l'employeur en data URL, affiché par les modèles premium. */
+  logo?: string;
 }
 
 export const CLE_STOCKAGE = "bulletin-de-paie:v1";
@@ -112,6 +118,8 @@ export function etatInitial(): EtatApp {
     salaries: [s],
     selection: s.id,
     theme: themeParDefaut,
+    modele: "classique",
+    simulation: false,
   };
 }
 
