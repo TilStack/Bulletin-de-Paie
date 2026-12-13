@@ -34,6 +34,10 @@ const r = calculerBulletin({
 r.netAPayer; // 345 019
 ```
 
+## Licence
+
+MIT, voir [LICENSE](LICENSE). Contributions : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Avertissement
 
 Les taux proviennent de sources secondaires et restent à confirmer sur les textes officiels (voir la spec). Vérifiez vos bulletins avant tout usage réel.
