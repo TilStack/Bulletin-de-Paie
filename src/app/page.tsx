@@ -211,11 +211,11 @@ export default function Page() {
                 );
               })}
             </ul>
-            <div className="mt-3 flex gap-2 border-t border-neutral-100 pt-3 text-xs">
+            <div className="mt-3 flex flex-wrap gap-2 whitespace-nowrap border-t border-neutral-100 pt-3 text-xs">
               <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400" onClick={dupliquerSalarie}>Dupliquer</button>
               <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400 disabled:opacity-40" disabled={etat.salaries.length === 1} onClick={supprimerSalarie}>Supprimer</button>
               <button className="ml-auto rounded-full bg-neutral-950 px-3 py-1 font-medium text-white hover:bg-neutral-800 disabled:opacity-40" disabled={verrouille || export_ !== "aucun"} onClick={() => void telecharger("tous")} title="Un bulletin par page, sans les retouches manuelles">
-                {export_ === "tous" ? "Génération…" : `PDF de tous (${etat.salaries.length})`}
+                {export_ === "tous" ? "Génération…" : `PDF ×${etat.salaries.length}`}
               </button>
               <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400 disabled:opacity-40" disabled={verrouille} onClick={() => imprimer("tous")} title="Imprimer un bulletin par page">
                 Imprimer tous
