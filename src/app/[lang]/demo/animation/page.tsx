@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 /** Scène 1280 × 720 de la démo, sans écran de chargement (sert à enregistrer la vidéo). */
 export default function Page() {
   return (
-    <main className="grid min-h-screen place-items-center bg-neutral-900">
+    <main className="papier grid min-h-screen place-items-center bg-neutral-900">
       <style>{".splash{display:none!important}"}</style>
       <Scene />
     </main>

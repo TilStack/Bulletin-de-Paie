@@ -1,6 +1,7 @@
 "use client";
 
 import { modeles, type IdModele } from "@/components/modeles";
+import { useLangue } from "./Langue";
 
 interface Props {
   modele: IdModele;
@@ -89,9 +90,11 @@ function Vignette({ id }: { id: IdModele }) {
 }
 
 export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, onSimulation, onLogo }: Props) {
+  const { t } = useLangue();
+  const c = t.choixModele;
   const lireLogo = (f: File) => {
     if (f.size > 500_000) {
-      window.alert("Logo trop lourd : 500 Ko maximum.");
+      window.alert(c.logoTrop);
       return;
     }
     const r = new FileReader();
@@ -101,7 +104,7 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-      <h2 className="mb-3 text-[15px] font-semibold text-neutral-900">Modèle de bulletin</h2>
+      <h2 className="mb-3 text-[15px] font-semibold text-neutral-900">{c.titre}</h2>
       <div className="grid grid-cols-2 gap-2.5">
         {modeles.map((m) => {
           const actif = m.id === modele;
@@ -111,18 +114,18 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
               type="button"
               onClick={() => onModele(m.id)}
               aria-pressed={actif}
-              className={`group relative rounded-xl border p-2.5 text-left transition ${actif ? "border-[var(--b-primaire)] bg-[var(--b-teinte)] ring-1 ring-[var(--b-primaire)]" : "border-neutral-200 hover:border-neutral-400"}`}
+              className={`group relative rounded-xl border p-2.5 text-left transition ${actif ? "border-[var(--b-texte-primaire)] bg-[var(--b-teinte)] ring-1 ring-[var(--b-texte-primaire)]" : "border-neutral-200 hover:border-neutral-400"}`}
             >
-              <div className="aspect-[3/2] rounded-md border border-neutral-100 bg-white p-1.5 shadow-sm">
+              <div className="papier aspect-[3/2] rounded-md border border-neutral-100 bg-white p-1.5 shadow-sm">
                 <Vignette id={m.id} />
               </div>
               <div className="mt-2 flex items-center justify-between gap-1">
-                <span className="text-sm font-medium text-neutral-900">{m.nom}</span>
-                <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${m.premium ? "bg-neutral-950 text-[var(--b-accent)]" : "bg-emerald-50 text-emerald-700"}`}>
-                  {m.premium ? (premiumLibre ? "Premium" : "★ Premium") : "Gratuit"}
+                <span className="text-sm font-medium text-neutral-900">{t.modeles[m.id].nom}</span>
+                <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${m.premium ? "surface-sombre text-[var(--b-accent)]" : "bg-emerald-50 text-emerald-700"}`}>
+                  {m.premium ? (premiumLibre ? t.commun.premium : `★ ${t.commun.premium}`) : t.commun.gratuit}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] leading-snug text-neutral-500">{m.description}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-neutral-500">{t.modeles[m.id].description}</p>
             </button>
           );
         })}
@@ -131,16 +134,16 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
       <div className="mt-4 flex items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2.5">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} alt="Logo" className="h-9 w-9 rounded-md object-contain" />
+          <img src={logo} alt={c.logo} className="h-9 w-9 rounded-md object-contain" />
         ) : (
           <span className="grid h-9 w-9 place-items-center rounded-md bg-neutral-100 text-neutral-400">⬆</span>
         )}
         <div className="flex-1 text-xs">
-          <p className="font-medium text-neutral-800">Logo de l&apos;entreprise</p>
-          <p className="text-neutral-500">Modèles premium · 500 Ko max</p>
+          <p className="font-medium text-neutral-800">{c.logoTitre}</p>
+          <p className="text-neutral-500">{c.logoAide}</p>
         </div>
         <label className="cursor-pointer rounded-full border border-neutral-200 px-3 py-1 text-xs hover:border-neutral-400">
-          {logo ? "Changer" : "Ajouter"}
+          {logo ? c.changer : c.ajouter}
           <input
             type="file"
             accept="image/png,image/jpeg,image/svg+xml,image/webp"
@@ -153,7 +156,7 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
           />
         </label>
         {logo && (
-          <button type="button" className="text-xs text-neutral-400 hover:text-neutral-800" onClick={() => onLogo(undefined)} aria-label="Retirer le logo">
+          <button type="button" className="text-xs text-neutral-400 hover:text-neutral-800" onClick={() => onLogo(undefined)} aria-label={c.retirerLogo}>
             ✕
           </button>
         )}
@@ -166,9 +169,9 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
           <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4" />
         </span>
         <span className="text-xs">
-          <span className="block font-medium text-neutral-800">Mode simulation</span>
+          <span className="block font-medium text-neutral-800">{c.simulation}</span>
           <span className="text-neutral-500">
-            Pour estimer un net (embauche, budget). Filigrane « Simulation · sans valeur » sur chaque page, sans NIU ni numéros CNPS.
+            {c.simulationAide}
           </span>
         </span>
       </label>

@@ -48,6 +48,7 @@ export function texteSur(fond: string): string {
 export function variablesTheme(t: Theme): CSSProperties {
   return {
     "--b-primaire": t.primaire,
+    "--b-texte-primaire": t.primaire,
     "--b-accent": t.accent,
     "--b-sur-primaire": texteSur(t.primaire),
     "--b-sur-accent": texteSur(t.accent),

@@ -17,7 +17,7 @@ export function Logo({ className = "" }: { className?: string }) {
     <span className={`flex items-center gap-2 ${className}`}>
       <LogoMarque />
       <span className="font-display text-lg font-semibold leading-none tracking-tight text-neutral-900">
-        Bulletin de <span className="text-[#5b21b6]">Paie</span>
+        Bulletin de <span className="text-[#5b21b6] dark:text-[#a78bfa]">Paie</span>
       </span>
     </span>
   );

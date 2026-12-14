@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chapitres } from "./chapitres";
+import { tempsChapitres } from "./chapitres";
+import { useLangue } from "@/components/Langue";
 
 const minute = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 /** Lecteur de la vidéo de démo, avec chapitres cliquables qui suivent la lecture. */
 export function LecteurDemo() {
+  const { t } = useLangue();
+  const chapitres = t.demo.chapitres.map((c, i) => ({ ...c, n: i + 1, t: tempsChapitres[i] }));
   const video = useRef<HTMLVideoElement>(null);
   const [temps, setTemps] = useState(0);
 
@@ -22,7 +25,7 @@ export function LecteurDemo() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-950 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.5)]">
+      <div className="overflow-hidden rounded-3xl border border-neutral-200 surface-sombre shadow-[0_40px_80px_-40px_rgba(0,0,0,0.5)]">
         <video
           ref={video}
           className="aspect-video w-full"
@@ -35,7 +38,7 @@ export function LecteurDemo() {
           playsInline
           preload="metadata"
         >
-          La vidéo ne peut pas être lue dans ce navigateur. Suis les étapes écrites ci-dessous.
+          {t.demo.videoIndisponible}
         </video>
       </div>
 

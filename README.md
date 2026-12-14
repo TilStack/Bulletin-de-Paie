@@ -9,6 +9,7 @@ Application web open source pour générer des bulletins de paie conformes au dr
 - 8 modèles de bulletin : Classique, Épuré, Compact et Administratif (gratuits) ; Moderne, Prestige, Élégance et Graphique (premium, avec logo).
 - 8 palettes de couleurs et couleurs sur mesure.
 - Téléchargement PDF direct (un bulletin ou tous), ou impression.
+- Interface en français (`/`) et en anglais (`/en`), thème clair ou sombre. Le bulletin lui-même reste en français et toujours sur fond blanc (écran, PDF, impression).
 - Mode simulation pour estimer un net : filigrane « Simulation · sans valeur » et aucun identifiant officiel. Il ne produit pas de document utilisable comme bulletin de paie.
 
 Les modèles premium sont visibles en aperçu. Leur impression et leur export coûtent 2 $ par bulletin, payés par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co). Chaque paiement vérifié ajoute des crédits gardés dans le navigateur.
@@ -34,7 +35,8 @@ npm test        # tests du moteur de calcul
 
 ## Organisation
 
-- `src/app/page.tsx` : page d'accueil ; `src/app/creer/page.tsx` : éditeur.
+- `src/app/[lang]/page.tsx` : page d'accueil ; `src/app/[lang]/creer/page.tsx` : éditeur. `src/proxy.ts` sert le français sans préfixe et l'anglais sous `/en`.
+- `src/lib/i18n/` : textes de l'interface (`fr.ts`, `en.ts`).
 - `src/lib/paie/` : moteur de calcul en TypeScript pur, sans dépendance au framework.
   - `baremes/2026.ts` : taux, plafonds et grilles de l'année. Une nouvelle loi de finances = un nouveau fichier.
   - `calcul.ts` : `calculerBulletin()` renvoie brut, retenues, charges patronales, net et cumuls.
