@@ -11,7 +11,7 @@ Application web open source pour générer des bulletins de paie conformes au dr
 - Téléchargement PDF direct (un bulletin ou tous), ou impression.
 - Mode simulation pour estimer un net : filigrane « Simulation · sans valeur » et aucun identifiant officiel. Il ne produit pas de document utilisable comme bulletin de paie.
 
-Les modèles premium sont visibles en aperçu. Leur impression et leur export coûtent 1 $ par bulletin, payés par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co). Chaque paiement vérifié ajoute des crédits gardés dans le navigateur.
+Les modèles premium sont visibles en aperçu. Leur impression et leur export coûtent 2 $ par bulletin, payés par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co). Chaque paiement vérifié ajoute des crédits gardés dans le navigateur.
 
 Variables d'environnement (Vercel → Settings → Environment Variables) :
 
@@ -19,7 +19,7 @@ Variables d'environnement (Vercel → Settings → Environment Variables) :
 | --- | --- |
 | `NOTCHPAY_PUBLIC_KEY` | Clé publique Notch Pay (`pk_test_…` pour tester, `pk_live_…` en production) |
 | `PREMIUM_SECRET` | Longue chaîne aléatoire qui signe les crédits (`openssl rand -hex 32`) |
-| `NEXT_PUBLIC_PRIX_PREMIUM` | Prix d'un bulletin en dollars US (1 par défaut) |
+| `NEXT_PUBLIC_PRIX_PREMIUM` | Prix d'un bulletin en dollars US (2 par défaut) |
 | `NEXT_PUBLIC_PREMIUM_LIBRE` | `1` pour débloquer tous les modèles premium sur une instance auto-hébergée |
 
 Sans `NOTCHPAY_PUBLIC_KEY` ni `PREMIUM_SECRET`, le bouton de paiement affiche « paiement pas encore configuré ».
