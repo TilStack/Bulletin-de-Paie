@@ -17,7 +17,7 @@ export function Miniature({ modele, theme, largeur = 260, className = "", salari
     <div
       aria-hidden
       inert
-      className={`pointer-events-none select-none overflow-hidden rounded-lg bg-white ${className}`}
+      className={`papier pointer-events-none select-none overflow-hidden rounded-lg bg-white ${className}`}
       style={{ width: largeur, height: HAUTEUR_A4 * echelle }}
     >
       <div style={{ width: LARGEUR_A4, transform: `scale(${echelle})`, transformOrigin: "top left" }} className="[&_.bulletin]:shadow-none">

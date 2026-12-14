@@ -1,3 +1,7 @@
+"use client";
+
+import { useLangue } from "./Langue";
+
 /**
  * Bulli, la mascotte : une fiche de paie souriante, en plusieurs poses.
  * Illustrations dans public/mascotte/ (prompts de génération : docs/mascotte.md).
@@ -14,23 +18,14 @@ const tailles: Record<Pose, [number, number]> = {
   premium: [488, 560],
 };
 
-const textes: Record<Pose, string> = {
-  bulli: "Bulli, la mascotte de Bulletin de Paie",
-  salut: "Bulli salue",
-  calcul: "Bulli fait ses calculs",
-  bravo: "Bulli fait la fête",
-  chargement: "Bulli court",
-  oups: "Bulli se gratte la tête",
-  premium: "Bulli avec une couronne",
-};
-
 export function Mascotte({ pose = "bulli", className = "h-40 w-40", anime = true, prioritaire = false }: { pose?: Pose; className?: string; anime?: boolean; prioritaire?: boolean }) {
+  const { t } = useLangue();
   const [l, h] = tailles[pose];
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/mascotte/${pose}.webp`}
-      alt={textes[pose]}
+      alt={t.mascotte[pose]}
       width={l}
       height={h}
       draggable={false}

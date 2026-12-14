@@ -1,6 +1,7 @@
 "use client";
 
 import { palettes, type Theme } from "@/lib/theme";
+import { useLangue } from "./Langue";
 
 interface Props {
   theme: Theme;
@@ -17,16 +18,18 @@ function Pastille({ t }: { t: Theme }) {
 }
 
 export function Palettes({ theme, onChange }: Props) {
+  const { t: d } = useLangue();
+  const nom = (n: string) => d.palettes[n] ?? n;
   const actif = (t: Theme) => t.primaire === theme.primaire && t.accent === theme.accent;
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-[15px] font-semibold text-neutral-900">Couleurs du bulletin</h2>
-        <span className="text-xs text-neutral-400">{theme.nom}</span>
+        <h2 className="text-[15px] font-semibold text-neutral-900">{d.couleurs.titre}</h2>
+        <span className="text-xs text-neutral-400">{nom(theme.nom)}</span>
       </div>
 
-      <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-neutral-400">Palettes</p>
+      <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-neutral-400">{d.couleurs.palettes}</p>
       <div className="flex flex-wrap gap-2">
         {palettes.map((t) => (
           <button
@@ -36,22 +39,22 @@ export function Palettes({ theme, onChange }: Props) {
             aria-pressed={actif(t)}
             className={`inline-flex items-center gap-2 rounded-full border py-1 pl-1.5 pr-3 text-xs transition ${
               actif(t)
-                ? "border-[var(--b-primaire)] bg-[var(--b-teinte)] font-medium text-neutral-900"
+                ? "border-[var(--b-texte-primaire)] bg-[var(--b-teinte)] font-medium text-neutral-900"
                 : "border-neutral-200 text-neutral-700 hover:border-neutral-400"
             }`}
           >
             <Pastille t={t} />
-            {t.nom}
+            {nom(t.nom)}
           </button>
         ))}
       </div>
 
-      <p className="mb-2 mt-4 text-[11px] font-medium uppercase tracking-wider text-neutral-400">Sur mesure</p>
+      <p className="mb-2 mt-4 text-[11px] font-medium uppercase tracking-wider text-neutral-400">{d.couleurs.surMesure}</p>
       <div className="grid grid-cols-2 gap-3">
         {(
           [
-            ["primaire", "Couleur principale"],
-            ["accent", "Couleur d'accent"],
+            ["primaire", d.couleurs.principale],
+            ["accent", d.couleurs.accent],
           ] as const
         ).map(([cle, label]) => (
           <label key={cle} className="flex items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2 text-xs text-neutral-600 hover:border-neutral-400">
