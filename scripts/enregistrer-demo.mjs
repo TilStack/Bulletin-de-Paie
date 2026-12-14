@@ -28,6 +28,7 @@ cdp.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
 });
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1280, maxHeight: 720, everyNthFrame: 1 });
 await page.waitForFunction(() => window.__fin === true, null, { timeout: 180_000, polling: 200 });
+const fin = Date.now() / 1000;
 const chapitres = await page.evaluate(() => window.__chapitres);
 await cdp.send("Page.stopScreencast");
 await navigateur.close();
@@ -35,7 +36,8 @@ await navigateur.close();
 // Liste ffconcat : chaque image dure jusqu'à la suivante.
 let liste = "ffconcat version 1.0\n";
 images.forEach((im, i) => {
-  const duree = i + 1 < images.length ? images[i + 1].t - im.t : 0.5;
+  // La dernière image tient jusqu'à la fin de la scène (l'écran final ne bouge plus).
+  const duree = i + 1 < images.length ? images[i + 1].t - im.t : Math.max(fin - im.t, 0.5);
   liste += `file '${im.fichier}'\nduration ${Math.max(duree, 0.001).toFixed(4)}\n`;
 });
 liste += `file '${images.at(-1).fichier}'\n`;

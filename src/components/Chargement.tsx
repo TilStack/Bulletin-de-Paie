@@ -1,4 +1,4 @@
-import { LogoMarque } from "./Logo";
+import { Mascotte } from "./Mascotte";
 import { FinChargement } from "./FinChargement";
 
 /** Écran de chargement affiché à l'ouverture du site (CSS seul, se retire tout seul). */
@@ -7,7 +7,7 @@ export function Chargement() {
     <>
       <div className="splash no-print" aria-hidden>
         <div className="flex flex-col items-center gap-5">
-          <LogoMarque anime className="h-20 w-20 drop-shadow-[0_18px_30px_rgba(91,33,182,0.35)]" />
+          <Mascotte pose="chargement" prioritaire className="h-32 w-32 drop-shadow-[0_18px_30px_rgba(91,33,182,0.3)]" />
           <p className="font-display text-xl font-semibold tracking-tight text-neutral-900">
             Bulletin de <span className="text-[#5b21b6]">Paie</span>
           </p>

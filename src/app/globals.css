@@ -413,3 +413,21 @@ body {
     animation: none !important;
   }
 }
+
+/* Bulli qui court (écran de chargement). */
+.mascotte-court {
+  animation: mascotte-court 0.42s ease-in-out infinite alternate;
+}
+@keyframes mascotte-court {
+  from {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascotte-court {
+    animation: none !important;
+  }
+}

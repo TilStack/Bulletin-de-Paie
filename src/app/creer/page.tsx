@@ -14,6 +14,7 @@ import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import { Palettes } from "@/components/Palettes";
 import { Paiement } from "@/components/Paiement";
 import { LogoMarque } from "@/components/Logo";
+import { Mascotte } from "@/components/Mascotte";
 import { CLE_CREDITS, ajouterAchat, consommer, creditsRestants, lireAchats, type Achat } from "@/lib/credits";
 import { themeValide, variablesTheme } from "@/lib/theme";
 
@@ -127,9 +128,10 @@ export default function Page() {
       const racine = mode === "un" ? apercu.current : lot.current;
       const feuilles = [...(racine?.querySelectorAll<HTMLElement>(".bulletin") ?? [])];
       await telechargerPdf(feuilles, mode === "un" ? nomPdf() : `${etat.simulation ? "simulations" : "bulletins"}-${etat.periode.mois}.pdf`);
+      setAnnonce({ ok: true, texte: mode === "un" ? "PDF téléchargé : il est dans ton dossier Téléchargements." : `${feuilles.length} bulletins téléchargés dans un seul PDF.` });
     } catch (e) {
       console.error(e);
-      window.alert("Le PDF n'a pas pu être généré. Utilise « Imprimer » puis « Enregistrer en PDF ».");
+      setAnnonce({ ok: false, texte: "Le PDF n'a pas pu être généré. Utilise « Imprimer » puis « Enregistrer en PDF »." });
     } finally {
       setExport("aucun");
     }
@@ -309,8 +311,9 @@ export default function Page() {
             </div>
           )}
           {annonce && (
-            <div role="status" className={`no-print apparition mb-4 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm ${annonce.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
-              <span className="flex-1">{annonce.texte}</span>
+            <div role="status" className={`no-print apparition mb-4 flex items-center gap-3 rounded-2xl py-2 pl-2 pr-4 text-sm ${annonce.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
+              <Mascotte pose={annonce.ok ? "bravo" : "oups"} className="h-14 w-14 shrink-0" />
+              <span className="flex-1 font-medium">{annonce.texte}</span>
               <button className="text-xs opacity-60 hover:opacity-100" onClick={() => setAnnonce(null)} aria-label="Fermer">✕</button>
             </div>
           )}

@@ -51,7 +51,7 @@ export default function Demo() {
             </ol>
           </div>
           <div className="flex flex-col items-center text-center">
-            <Mascotte className="h-40 w-40" />
+            <Mascotte pose="salut" className="h-40 w-40" />
             <p className="font-display mt-2 text-xl font-semibold text-neutral-950">À toi de jouer !</p>
             <Link href="/creer" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--b-primaire)] px-6 py-3 font-semibold text-[var(--b-sur-primaire)] shadow-[0_8px_24px_-8px_var(--b-primaire)] transition hover:-translate-y-0.5">
               Créer mon bulletin de paie

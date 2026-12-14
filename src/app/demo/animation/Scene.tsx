@@ -255,7 +255,7 @@ export function Scene() {
       {phase !== "editeur" && (
         <div className="apparition absolute inset-0 z-50 grid place-items-center bg-[radial-gradient(60%_60%_at_50%_40%,#f5f3ff,#fff)]">
           <div className="flex flex-col items-center text-center">
-            {phase === "intro" ? <LogoMarque anime className="h-24 w-24" /> : <Mascotte className="h-44 w-44" />}
+            {phase === "intro" ? <LogoMarque anime className="h-24 w-24" /> : <Mascotte pose="bravo" anime={false} className="h-44 w-44" />}
             <h1 className="font-display mt-6 text-5xl font-semibold tracking-[-0.03em] text-neutral-950">
               {phase === "intro" ? (
                 <>Ton bulletin de paie <span className="text-[#5b21b6]">en 1 minute</span></>

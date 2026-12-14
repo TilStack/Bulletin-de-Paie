@@ -141,6 +141,9 @@ export default function Accueil() {
             <div className="flotte relative z-10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]">
               <Miniature modele="classique" theme={violet} largeur={330} />
             </div>
+            <div className="absolute bottom-0 left-4 z-20 hidden lg:block">
+              <Mascotte pose="salut" prioritaire className="h-44 w-44 drop-shadow-xl" />
+            </div>
             <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm shadow-lg backdrop-blur">
               Brut 420 000 FCFA → <span className="font-semibold text-neutral-950">net {fcfa(resultatExemple.netAPayer)} FCFA</span>
             </div>
@@ -169,7 +172,7 @@ export default function Accueil() {
                 <svg viewBox="0 0 24 24" className="ml-1 h-8 w-8" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
               </span>
             </span>
-            <span className="absolute -bottom-2 -right-2 hidden sm:block"><Mascotte className="h-28 w-28 drop-shadow-xl" /></span>
+            <span className="absolute -bottom-2 -right-2 hidden sm:block"><Mascotte pose="calcul" className="h-32 w-32 drop-shadow-xl" /></span>
           </Link>
         </div>
       </section>
@@ -262,6 +265,9 @@ export default function Accueil() {
               ))}
               <div className="mt-4 rounded-full bg-[var(--b-primaire)] py-2 text-center text-sm font-semibold text-[var(--b-sur-primaire)]">Calculer</div>
             </div>
+            <div className="absolute -bottom-16 -left-10 z-20 hidden lg:block">
+              <Mascotte pose="bravo" className="h-28 w-28 drop-shadow-xl" />
+            </div>
             <div className="genere absolute right-0 top-0 rotate-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.4)]">
               <Miniature modele="classique" theme={violet} largeur={290} />
             </div>
@@ -294,6 +300,7 @@ export default function Accueil() {
             </div>
             <div className="revele relative flex flex-col overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white">
               <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[var(--b-primaire)] opacity-50 blur-3xl" />
+              <Mascotte pose="premium" className="absolute right-6 top-[4.5rem] hidden h-24 w-24 sm:block" />
               <div className="relative flex items-center justify-between">
                 <p className="font-semibold">Premium</p>
                 <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Mobile Money</span>

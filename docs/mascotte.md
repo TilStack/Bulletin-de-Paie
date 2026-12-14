@@ -30,6 +30,6 @@ Envoie d'abord l'image du prompt principal comme référence (Midjourney `--cref
 5. **Oups (erreur)** : `…same character scratching its head, embarrassed smile, small question mark floating above`
 6. **Premium** : `…same character wearing a tiny golden crown, proud pose, holding a gold coin up`
 
-## Intégration
+## Intégration (faite)
 
-Dépose les PNG transparents dans `public/mascotte/` (`salut.png`, `calcul.png`, `bravo.png`, `chargement.png`, `oups.png`, `premium.png`) et le composant pourra les afficher à la place de la version vectorielle.
+Les poses sont dans `public/mascotte/*.webp` et s'affichent avec `<Mascotte pose="…" />` : chargement (écran de chargement), salut (accueil, page démo), calcul (aperçu vidéo), bravo (étapes, PDF téléchargé, paiement confirmé, fin de la vidéo), premium (tarifs, fenêtre de paiement), oups (erreurs, page 404).

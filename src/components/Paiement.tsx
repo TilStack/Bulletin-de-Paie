@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PRIX_PREMIUM, prix } from "@/lib/prix";
+import { Mascotte } from "@/components/Mascotte";
 
 interface Props {
   nomModele: string;
@@ -39,7 +40,8 @@ export function Paiement({ nomModele, suggestion, onFermer }: Props) {
     <div role="dialog" aria-modal aria-labelledby="titre-paiement" className="no-print fixed inset-0 z-50 grid place-items-center bg-neutral-950/50 p-4 backdrop-blur-sm" onClick={onFermer}>
       <div className="apparition w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <Mascotte pose="premium" className="-mt-14 h-24 w-24 shrink-0 drop-shadow-lg" />
+          <div className="flex-1">
             <span className="rounded-full bg-neutral-950 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-accent)]">★ Premium</span>
             <h2 id="titre-paiement" className="font-display mt-2 text-2xl font-semibold tracking-tight text-neutral-950">Débloquer {nomModele}</h2>
             <p className="mt-1 text-sm text-neutral-500">{prix(PRIX_PREMIUM)} par bulletin, valable sur tous les modèles premium. Les crédits restent dans ce navigateur.</p>
