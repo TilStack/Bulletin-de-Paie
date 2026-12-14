@@ -28,6 +28,11 @@ export const en: Dictionnaire = {
     gratuit: "Free",
     premium: "Premium",
     fermer: "Close",
+    menu: "Open the menu",
+    fermerMenu: "Close the menu",
+    voirApercu: "Preview",
+    voirSaisie: "Form",
+    plus: "More actions",
     parBulletin: "/ payslip",
   },
   mascotte: {

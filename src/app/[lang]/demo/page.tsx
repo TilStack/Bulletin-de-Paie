@@ -21,7 +21,7 @@ export default async function Demo({ params }: PageProps<"/[lang]/demo">) {
   const creer = chemin(langue, "/creer");
   return (
     <div style={variablesTheme(palettes[0])} className="theme-site min-h-screen bg-white text-neutral-700">
-      <header className="entree sticky top-0 z-20 px-4 pt-3" style={{ "--d": "0s" } as React.CSSProperties}>
+      <header className="entree sticky top-0 z-20 px-3 pt-3 sm:px-4" style={{ "--d": "0s" } as React.CSSProperties}>
         <nav className="mx-auto flex max-w-6xl items-center gap-2 rounded-full border border-neutral-200/80 bg-white/85 py-2 pl-3 pr-2 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur">
           <Link href={chemin(langue, "/")} className="mr-auto" aria-label={t.commun.accueil}>
             <Logo />
@@ -32,11 +32,11 @@ export default async function Demo({ params }: PageProps<"/[lang]/demo">) {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-20 pt-12">
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:pb-20 sm:pt-12">
         <div className="entree mx-auto max-w-2xl text-center" style={{ "--d": "0.08s" } as React.CSSProperties}>
           <span className="inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">{d.badge}</span>
-          <h1 className="font-display mt-4 text-4xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-5xl">{d.titre}</h1>
-          <p className="mt-4 text-lg text-neutral-500">{d.texte}</p>
+          <h1 className="font-display mt-4 text-balance text-[32px] font-semibold leading-tight tracking-[-0.03em] text-neutral-950 sm:text-5xl">{d.titre}</h1>
+          <p className="mt-4 text-base text-neutral-500 sm:text-lg">{d.texte}</p>
           {d.noteLangue && <p className="mt-2 text-sm text-neutral-400">{d.noteLangue}</p>}
         </div>
 
@@ -44,7 +44,7 @@ export default async function Demo({ params }: PageProps<"/[lang]/demo">) {
           <LecteurDemo />
         </div>
 
-        <section className="mt-16 grid items-center gap-10 rounded-[28px] bg-neutral-50 p-8 sm:p-12 lg:grid-cols-[1fr_auto]">
+        <section className="mt-12 grid items-center gap-10 rounded-[28px] bg-neutral-50 p-5 sm:mt-16 sm:p-12 lg:grid-cols-[1fr_auto]">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-[-0.02em] text-neutral-950">{d.etapesTitre}</h2>
             <ol className="mt-6 grid gap-3 sm:grid-cols-2">

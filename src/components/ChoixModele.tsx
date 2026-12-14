@@ -103,9 +103,9 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
   };
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5">
       <h2 className="mb-3 text-[15px] font-semibold text-neutral-900">{c.titre}</h2>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2 min-[400px]:gap-2.5 sm:grid-cols-4 lg:grid-cols-2">
         {modeles.map((m) => {
           const actif = m.id === modele;
           return (
@@ -119,7 +119,7 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
               <div className="papier aspect-[3/2] rounded-md border border-neutral-100 bg-white p-1.5 shadow-sm">
                 <Vignette id={m.id} />
               </div>
-              <div className="mt-2 flex items-center justify-between gap-1">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
                 <span className="text-sm font-medium text-neutral-900">{t.modeles[m.id].nom}</span>
                 <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${m.premium ? "surface-sombre text-[var(--b-accent)]" : "bg-emerald-50 text-emerald-700"}`}>
                   {m.premium ? (premiumLibre ? t.commun.premium : `★ ${t.commun.premium}`) : t.commun.gratuit}

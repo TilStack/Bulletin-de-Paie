@@ -28,6 +28,11 @@ export const fr = {
     gratuit: "Gratuit",
     premium: "Premium",
     fermer: "Fermer",
+    menu: "Ouvrir le menu",
+    fermerMenu: "Fermer le menu",
+    voirApercu: "Aperçu",
+    voirSaisie: "Saisie",
+    plus: "Plus d'actions",
     parBulletin: "/ bulletin",
   },
   mascotte: {

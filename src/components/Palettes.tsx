@@ -23,7 +23,7 @@ export function Palettes({ theme, onChange }: Props) {
   const actif = (t: Theme) => t.primaire === theme.primaire && t.accent === theme.accent;
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-[15px] font-semibold text-neutral-900">{d.couleurs.titre}</h2>
         <span className="text-xs text-neutral-400">{nom(theme.nom)}</span>
