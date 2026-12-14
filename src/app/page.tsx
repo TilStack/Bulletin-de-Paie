@@ -333,7 +333,7 @@ export default function Accueil() {
       <section className="px-4 pb-20">
         <div className="revele relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[var(--b-primaire)] px-8 py-14 text-center text-[var(--b-sur-primaire)]">
           <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[70%] -translate-x-1/2 rounded-full bg-white opacity-15 blur-3xl" />
-          <span className="relative mx-auto -mt-4 mb-3 grid h-32 w-32 place-items-center rounded-full bg-white/95 shadow-xl"><Mascotte className="h-24 w-24" /></span>
+          <span className="relative mx-auto -mt-4 mb-3 grid h-40 w-40 place-items-center rounded-full bg-white/95 shadow-xl"><Mascotte className="h-32 w-32" /></span>
           <h2 className="font-display relative text-4xl font-semibold tracking-[-0.02em]">Ton prochain bulletin est à deux minutes</h2>
           <p className="relative mx-auto mt-3 max-w-xl opacity-80">Aucune inscription. Tes données restent sur ton appareil.</p>
           <Link href="/creer" className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-7 py-3.5 font-semibold text-[var(--b-sur-accent)] transition hover:-translate-y-0.5">

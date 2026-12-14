@@ -2,7 +2,7 @@
 
 Bulli est une fiche de paie vivante : une feuille blanche aux bords arrondis, coin supérieur droit plié en jaune, visage souriant, petits bras et jambes violets. Il tient souvent une pièce dorée.
 
-Une version vectorielle est dans `src/components/Mascotte.tsx`. Les prompts ci-dessous servent à générer une illustration plus riche (Midjourney, DALL·E / ChatGPT, Gemini, Ideogram, Leonardo).
+L'illustration officielle (générée avec Gemini) est dans `public/mascotte/bulli.webp`, affichée par `src/components/Mascotte.tsx`. Les prompts ci-dessous servent à générer une illustration plus riche (Midjourney, DALL·E / ChatGPT, Gemini, Ideogram, Leonardo).
 
 ## Charte
 

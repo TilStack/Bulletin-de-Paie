@@ -371,51 +371,20 @@ body {
   }
 }
 
-/* Mascotte : respire, cligne des yeux et salue. */
-.mascotte-anime .mascotte-corps {
-  animation: respirer 3.2s ease-in-out infinite;
-  transform-origin: 100px 200px;
+/* Mascotte : flotte doucement en se balançant. */
+.mascotte-flotte {
+  animation: mascotte-flotte 3.6s ease-in-out infinite;
+  transform-origin: 50% 100%;
 }
-.mascotte-anime .mascotte-ombre {
-  animation: ombre 3.2s ease-in-out infinite;
-  transform-origin: 100px 208px;
-}
-.mascotte-anime .mascotte-bras {
-  animation: saluer 2.4s ease-in-out infinite;
-  transform-origin: 45px 118px;
-}
-.mascotte-anime .mascotte-yeux {
-  animation: cligner 4.5s infinite;
-  transform-origin: 100px 82px;
-}
-@keyframes respirer {
-  50% {
-    transform: translateY(-5px);
+@keyframes mascotte-flotte {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
   }
-}
-@keyframes ombre {
-  50% {
-    transform: scaleX(0.88);
-    opacity: 0.08;
+  25% {
+    transform: translateY(-6px) rotate(-2deg);
   }
-}
-@keyframes saluer {
-  0%, 60%, 100% {
-    transform: rotate(0deg);
-  }
-  15%, 45% {
-    transform: rotate(16deg);
-  }
-  30% {
-    transform: rotate(-6deg);
-  }
-}
-@keyframes cligner {
-  0%, 92%, 100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
+  75% {
+    transform: translateY(-3px) rotate(2deg);
   }
 }
 
@@ -439,7 +408,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascotte-anime *,
+  .mascotte-flotte,
   .pop {
     animation: none !important;
   }
