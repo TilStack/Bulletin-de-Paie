@@ -14,15 +14,15 @@ En ligne : **https://bp.tilstack.me**
 - Interface en français (`/`) et en anglais (`/en`), thème clair ou sombre. Le bulletin lui-même reste en français et toujours sur fond blanc (écran, PDF, impression).
 - Mode simulation pour estimer un net : filigrane « Simulation · sans valeur » et aucun identifiant officiel. Il ne produit pas de document utilisable comme bulletin de paie.
 
-Les modèles premium sont visibles en aperçu. Leur impression et leur export coûtent 2 $ par bulletin, payés par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co). Chaque paiement vérifié ajoute des crédits gardés dans le navigateur.
+Les modèles premium sont visibles en aperçu. Chacun s'achète une fois (5 $ par défaut), par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co), puis s'utilise sans limite. Sans base de données : après vérification du paiement, le serveur signe un code de licence (`bp-<modèle>-….<signature>`) gardé dans le navigateur et ressaisissable sur un autre appareil. La référence de paiement du reçu Notch Pay suffit aussi : elle est revérifiée auprès de Notch Pay.
 
 Variables d'environnement (Vercel → Settings → Environment Variables) :
 
 | Variable | Rôle |
 | --- | --- |
 | `NOTCHPAY_PUBLIC_KEY` | Clé publique Notch Pay (`pk_test_…` pour tester, `pk_live_…` en production) |
-| `PREMIUM_SECRET` | Longue chaîne aléatoire qui signe les crédits (`openssl rand -hex 32`) |
-| `NEXT_PUBLIC_PRIX_PREMIUM` | Prix d'un bulletin en dollars US (2 par défaut) |
+| `PREMIUM_SECRET` | Longue chaîne aléatoire qui signe les codes de licence (`openssl rand -hex 32`) |
+| `NEXT_PUBLIC_PRIX_MODELE` | Prix d'un modèle premium en dollars US, payé une fois (5 par défaut) |
 | `NEXT_PUBLIC_PREMIUM_LIBRE` | `1` pour débloquer tous les modèles premium sur une instance auto-hébergée |
 
 Sans `NOTCHPAY_PUBLIC_KEY` ni `PREMIUM_SECRET`, le bouton de paiement affiche « paiement pas encore configuré ».
