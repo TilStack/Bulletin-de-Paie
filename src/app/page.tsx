@@ -4,7 +4,7 @@ import { palettes, variablesTheme } from "@/lib/theme";
 import { fcfa } from "@/lib/format";
 import { resultatExemple, salarieExemple } from "@/lib/exemple";
 import { Logo } from "@/components/Logo";
-import { PRIX_PREMIUM } from "@/lib/prix";
+import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
 
 const DEPOT = "https://github.com/TilStack/Bulletin-de-Paie";
@@ -76,7 +76,7 @@ const etapes = [
 const faq = [
   { q: "Les calculs sont-ils à jour ?", r: "Le moteur applique les barèmes 2026 (CNPS plafonnée à 750 000 FCFA, IRPP par tranches, CAC, CFC, RAV, TDL). Les sources et les points à confirmer sont publiés dans le dépôt : vérifie tes bulletins avant tout usage officiel." },
   { q: "Mes données sont-elles envoyées quelque part ?", r: "Non. Tout reste dans ton navigateur. Tu peux exporter une sauvegarde JSON et la réimporter sur un autre poste." },
-  { q: "C'est gratuit ?", r: `Oui : les modèles Classique, Épuré, Compact et Administratif, les palettes, le PDF et la simulation sont gratuits. Les modèles premium (Moderne, Prestige, Élégance, Graphique) coûtent ${fcfa(PRIX_PREMIUM)} FCFA par bulletin.` },
+  { q: "C'est gratuit ?", r: `Oui : les modèles Classique, Épuré, Compact et Administratif, les palettes, le PDF et la simulation sont gratuits. Les modèles premium (Moderne, Prestige, Élégance, Graphique) coûtent ${prix(PRIX_PREMIUM)} par bulletin.` },
   { q: "Comment payer un bulletin premium ?", r: "Par MTN Mobile Money, Orange Money ou carte, sur la page sécurisée de Notch Pay. Chaque paiement ajoute des crédits dans ton navigateur : un crédit par bulletin premium imprimé ou téléchargé." },
   { q: "À quoi sert le mode simulation ?", r: "À estimer un net à partir d'un brut, pour une embauche ou un budget. Le document porte un filigrane « Simulation · sans valeur » et ne peut pas servir de bulletin de paie." },
 ];
@@ -255,7 +255,7 @@ export default function Accueil() {
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             <div className="revele flex flex-col rounded-3xl border border-neutral-200 p-8">
               <p className="font-semibold text-neutral-900">Gratuit</p>
-              <p className="font-display mt-3 text-5xl font-semibold tracking-tight text-neutral-950">0 <span className="text-lg font-normal text-neutral-500">FCFA</span></p>
+              <p className="font-display mt-3 text-5xl font-semibold tracking-tight text-neutral-950">$0 <span className="text-lg font-normal text-neutral-500">/ bulletin</span></p>
               <p className="mt-2 text-sm text-neutral-500">Pour toujours, sans compte.</p>
               <ul className="mt-6 flex-1 space-y-2.5 text-sm">
                 {["4 modèles : Classique, Épuré, Compact, Administratif", "Calcul CNPS, IRPP, CAC, CFC, RAV, TDL", "8 palettes et couleurs sur mesure", "PDF, impression, plusieurs salariés", "Mode simulation"].map((t) => (
@@ -270,7 +270,7 @@ export default function Accueil() {
                 <p className="font-semibold">Premium</p>
                 <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Mobile Money</span>
               </div>
-              <p className="font-display relative mt-3 text-5xl font-semibold tracking-tight">{fcfa(PRIX_PREMIUM)} <span className="text-lg font-normal text-neutral-400">FCFA / bulletin</span></p>
+              <p className="font-display relative mt-3 text-5xl font-semibold tracking-tight">{prix(PRIX_PREMIUM)} <span className="text-lg font-normal text-neutral-400">/ bulletin</span></p>
               <p className="relative mt-2 text-sm text-neutral-400">MTN MoMo, Orange Money ou carte, via Notch Pay.</p>
               <ul className="relative mt-6 flex-1 space-y-2.5 text-sm text-neutral-200">
                 {["Tout le gratuit, plus :", "4 modèles premium : Moderne, Prestige, Élégance, Graphique", "Logo de ton entreprise sur le bulletin", "Achat à l'unité ou par lot, sans abonnement"].map((t) => (

@@ -9,11 +9,11 @@ import { premiumDebloque } from "@/lib/premium";
 import { Editeur } from "@/components/Editeur";
 import { calculerPour } from "@/lib/bulletin";
 import { CLE_STOCKAGE, estEtatValide, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
-import { fcfa } from "@/lib/format";
-import { PRIX_PREMIUM } from "@/lib/prix";
+import { fcfa, libelleMois } from "@/lib/format";
+import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import { Palettes } from "@/components/Palettes";
 import { Paiement } from "@/components/Paiement";
-import { Logo } from "@/components/Logo";
+import { LogoMarque } from "@/components/Logo";
 import { CLE_CREDITS, ajouterAchat, consommer, creditsRestants, lireAchats, type Achat } from "@/lib/credits";
 import { themeValide, variablesTheme } from "@/lib/theme";
 
@@ -178,26 +178,33 @@ export default function Page() {
   const Modele = infoModele.composant;
   const simulation = !!etat.simulation;
   const premiumLibre = premiumDebloque();
-  const pilule = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition";
+  const outil = "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-40";
 
   return (
-    <div style={variablesTheme(theme)} className="min-h-screen bg-white text-neutral-700">
-      {/* Barre de navigation flottante */}
-      <header className="no-print sticky top-0 z-20 px-4 pt-3">
-        <nav className="mx-auto flex max-w-6xl items-center gap-2 rounded-full border border-neutral-200/80 bg-white/85 py-2 pl-3 pr-2 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur">
-          <Link href="/" className="mr-auto" aria-label="Accueil">
-            <Logo />
+    <div style={variablesTheme(theme)} className="min-h-screen bg-neutral-50 text-neutral-700">
+      {/* Barre d'application : page à part, outils toujours visibles */}
+      <header className="no-print sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
+        <div className="flex h-16 items-center gap-3 px-3 sm:px-5">
+          <Link href="/" className="group flex items-center gap-2 rounded-xl py-1 pr-2" aria-label="Retour à l'accueil">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 text-neutral-400 transition group-hover:-translate-x-0.5 group-hover:text-neutral-800" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 18l-6-6 6-6" /></svg>
+            <LogoMarque className="h-8 w-8" />
           </Link>
-          <div className="hidden items-center gap-1 md:flex">
-            <a href="#saisie" className={`${pilule} text-neutral-600 hover:text-neutral-900`}>Saisie</a>
-            <a href="#couleurs" className={`${pilule} text-neutral-600 hover:text-neutral-900`}>Couleurs</a>
-            <a href="#apercu" className={`${pilule} text-neutral-600 hover:text-neutral-900`}>Aperçu</a>
+          <div className="min-w-0 border-l border-neutral-200 pl-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--b-primaire)]">{simulation ? "Simulation" : "Éditeur"}</p>
+            <h1 className="font-display truncate text-[15px] font-semibold leading-tight text-neutral-950">
+              {salarie.nom || "Bulletin"} · {libelleMois(etat.periode.mois)}
+            </h1>
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            <div className="hidden items-center rounded-full border border-neutral-200 p-0.5 sm:flex">
-              <button className="rounded-full px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100" onClick={exporter}>Exporter</button>
-              <button className="rounded-full px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100" onClick={() => fichier.current?.click()}>Importer</button>
-            </div>
+
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+            <button className={outil} onClick={exporter} title="Exporter une sauvegarde (JSON)">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+              <span className="hidden lg:inline">Exporter</span>
+            </button>
+            <button className={outil} onClick={() => fichier.current?.click()} title="Importer une sauvegarde (JSON)">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+              <span className="hidden lg:inline">Importer</span>
+            </button>
             <input
               ref={fichier}
               type="file"
@@ -209,34 +216,30 @@ export default function Page() {
                 e.target.value = "";
               }}
             />
-            <button className={`${pilule} border border-neutral-200 text-neutral-700 hover:border-neutral-400 disabled:opacity-40`} onClick={() => imprimer("un")} title="Imprimer">
+            <span className="mx-1 hidden h-6 w-px bg-neutral-200 sm:block" />
+            <button className={outil} onClick={() => imprimer("un")} title="Imprimer">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></svg>
-              <span className="hidden sm:inline">Imprimer</span>
+              <span className="hidden md:inline">Imprimer</span>
             </button>
-            <button className={`${pilule} bg-[var(--b-primaire)] text-[var(--b-sur-primaire)] shadow-sm hover:opacity-90 disabled:opacity-50`} disabled={export_ !== "aucun"} onClick={() => void telecharger("un")}>
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" /></svg>
-              {export_ === "un" ? "Génération…" : "Télécharger PDF"}
+            <button className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--b-primaire)] px-3 py-2 text-sm font-semibold text-[var(--b-sur-primaire)] shadow-sm transition hover:opacity-90 disabled:opacity-50 sm:px-4" disabled={export_ !== "aucun"} onClick={() => void telecharger("un")} title="Télécharger en PDF">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M12 12v6m0 0-3-3m3 3 3-3" /></svg>
+              <span className="hidden sm:inline">{export_ === "un" ? "Génération…" : "Télécharger PDF"}</span>
             </button>
           </div>
-        </nav>
+        </div>
+
+        {/* Barre d'état */}
+        <div className="flex items-center gap-2 overflow-x-auto border-t border-neutral-100 px-3 py-1.5 text-[11px] text-neutral-500 sm:px-5">
+          <span className="inline-flex shrink-0 items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{etat.salaries.length} salarié{etat.salaries.length > 1 ? "s" : ""}</span>
+          <span className="text-neutral-300">·</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5">Masse nette <strong className="font-semibold text-neutral-800">{fcfa([...resultats.values()].reduce((t, r) => t + r.netAPayer, 0))} FCFA</strong></span>
+          <span className="text-neutral-300">·</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5">Modèle <strong className="font-semibold text-neutral-800">{infoModele.nom}</strong></span>
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />Sauvegardé automatiquement dans ton navigateur</span>
+        </div>
       </header>
 
-      {/* En-tête compact de l'éditeur */}
-      <section className="no-print mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 pb-6 pt-8">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--b-primaire)]">Éditeur</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold tracking-[-0.02em] text-neutral-950">
-            {simulation ? "Simulation de salaire" : "Crée ton bulletin de paie"}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{etat.salaries.length} salarié{etat.salaries.length > 1 ? "s" : ""}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-primaire)]" />Masse nette {fcfa([...resultats.values()].reduce((t, r) => t + r.netAPayer, 0))} FCFA</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />Sauvegardé dans ton navigateur</span>
-        </div>
-      </section>
-
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-16 lg:grid-cols-[420px_1fr]">
+      <div className="mx-auto grid max-w-[1500px] gap-6 px-3 pb-16 pt-6 sm:px-5 lg:grid-cols-[420px_1fr]">
         <aside id="saisie" className="no-print space-y-4">
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <div className="mb-3 flex items-center justify-between">
@@ -317,7 +320,7 @@ export default function Page() {
               <span className="flex-1">
                 {credits > 0
                   ? `${credits} crédit${credits > 1 ? "s" : ""} premium disponible${credits > 1 ? "s" : ""} : un crédit par bulletin imprimé ou téléchargé.`
-                  : `Le modèle ${infoModele.nom} est en aperçu. Débloque son impression et son PDF pour ${fcfa(PRIX_PREMIUM)} FCFA par bulletin.`}
+                  : `Le modèle ${infoModele.nom} est en aperçu. Débloque son impression et son PDF pour ${prix(PRIX_PREMIUM)} par bulletin.`}
               </span>
               <button className="rounded-full bg-[var(--b-accent)] px-3 py-1 text-xs font-semibold text-[var(--b-sur-accent)] hover:opacity-90" onClick={() => setPaiementOuvert(true)}>
                 {credits > 0 ? "Acheter plus" : "Débloquer"}
@@ -326,7 +329,7 @@ export default function Page() {
             </div>
           )}
           {paiementOuvert && <Paiement nomModele={infoModele.nom} suggestion={etat.salaries.length} onFermer={() => setPaiementOuvert(false)} />}
-          <div className="apercu-cadre overflow-x-auto rounded-3xl bg-neutral-100 p-4 sm:p-8 lg:sticky lg:top-24 lg:p-4 xl:p-6">
+          <div className="apercu-cadre overflow-x-auto rounded-3xl border border-neutral-200 bg-neutral-200/50 p-4 sm:p-8 lg:sticky lg:top-28 lg:p-4 xl:p-6">
             <div ref={apercu} className={impression === "tous" ? "hidden" : ""}>
               <Modele key={cleApercu} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
             </div>

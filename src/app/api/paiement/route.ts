@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { QUANTITE_MAX, nouvelleReference } from "@/lib/jeton";
-import { PRIX_PREMIUM } from "@/lib/prix";
+import { DEVISE, PRIX_PREMIUM } from "@/lib/prix";
 
 /**
  * Crée un paiement Notch Pay (Mobile Money MTN / Orange, carte) et renvoie l'URL de la page de paiement.
@@ -29,8 +29,8 @@ export async function POST(req: Request) {
     method: "POST",
     headers: { Authorization: cle, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      amount: PRIX_PREMIUM * quantite,
-      currency: "XAF",
+      amount: Math.round(PRIX_PREMIUM * quantite * 100) / 100,
+      currency: DEVISE,
       reference,
       description: `${quantite} bulletin${quantite > 1 ? "s" : ""} de paie premium`,
       callback: `${origine}/creer`,
