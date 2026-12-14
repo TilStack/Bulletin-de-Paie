@@ -2,13 +2,20 @@ import Link from "next/link";
 import { Miniature } from "@/components/Miniature";
 import { palettes, variablesTheme } from "@/lib/theme";
 import { fcfa } from "@/lib/format";
-import { resultatExemple } from "@/lib/exemple";
+import { resultatExemple, salarieExemple } from "@/lib/exemple";
+import { Logo } from "@/components/Logo";
+import { PRIX_PREMIUM } from "@/lib/prix";
+import type { IdModele } from "@/components/modeles";
 
 const DEPOT = "https://github.com/TilStack/Bulletin-de-Paie";
 const violet = palettes[0];
 const corail = palettes[1];
 const cameroun = palettes[2];
 const nuit = palettes[5];
+const ocean = palettes[3];
+const foret = palettes[4];
+const prune = palettes[6];
+const sobre = palettes[7];
 
 function Icone({ d }: { d: string }) {
   return (
@@ -32,6 +39,25 @@ function BoutonCreer({ className = "", children = "Créer mon bulletin de paie" 
   );
 }
 
+function Coche({ clair = false }: { clair?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`mt-0.5 h-4 w-4 shrink-0 ${clair ? "text-[var(--b-accent)]" : "text-[var(--b-primaire)]"}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m5 12 5 5L20 7" />
+    </svg>
+  );
+}
+
+const vitrine: [IdModele, string, boolean, (typeof palettes)[number]][] = [
+  ["classique", "Classique", false, violet],
+  ["elegance", "Élégance", true, prune],
+  ["compact", "Compact", false, ocean],
+  ["graphique", "Graphique", true, nuit],
+  ["epure", "Épuré", false, sobre],
+  ["moderne", "Moderne", true, corail],
+  ["administratif", "Administratif", false, foret],
+  ["prestige", "Prestige", true, cameroun],
+];
+
 const fonctionnalites = [
   { titre: "Calcul automatique 2026", texte: "PVID, IRPP, CAC, CFC, RAV et TDL calculés selon les barèmes camerounais, charges patronales comprises.", icone: "M4 4h16v16H4zM8 8h8M8 12h3m2 0h3M8 16h3m2 0h3" },
   { titre: "Tout est retouchable", texte: "Clique sur n'importe quel texte du bulletin pour l'ajuster avant d'imprimer. Sans IA, sans détour.", icone: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" },
@@ -50,7 +76,8 @@ const etapes = [
 const faq = [
   { q: "Les calculs sont-ils à jour ?", r: "Le moteur applique les barèmes 2026 (CNPS plafonnée à 750 000 FCFA, IRPP par tranches, CAC, CFC, RAV, TDL). Les sources et les points à confirmer sont publiés dans le dépôt : vérifie tes bulletins avant tout usage officiel." },
   { q: "Mes données sont-elles envoyées quelque part ?", r: "Non. Tout reste dans ton navigateur. Tu peux exporter une sauvegarde JSON et la réimporter sur un autre poste." },
-  { q: "C'est gratuit ?", r: "Oui : les modèles Classique et Épuré, les palettes, le PDF et la simulation sont gratuits. Les modèles Moderne et Prestige feront partie d'une offre premium à petit prix." },
+  { q: "C'est gratuit ?", r: `Oui : les modèles Classique, Épuré, Compact et Administratif, les palettes, le PDF et la simulation sont gratuits. Les modèles premium (Moderne, Prestige, Élégance, Graphique) coûtent ${fcfa(PRIX_PREMIUM)} FCFA par bulletin.` },
+  { q: "Comment payer un bulletin premium ?", r: "Par MTN Mobile Money, Orange Money ou carte, sur la page sécurisée de Notch Pay. Chaque paiement ajoute des crédits dans ton navigateur : un crédit par bulletin premium imprimé ou téléchargé." },
   { q: "À quoi sert le mode simulation ?", r: "À estimer un net à partir d'un brut, pour une embauche ou un budget. Le document porte un filigrane « Simulation · sans valeur » et ne peut pas servir de bulletin de paie." },
 ];
 
@@ -58,16 +85,16 @@ export default function Accueil() {
   return (
     <div style={variablesTheme(violet)} className="min-h-screen bg-white text-neutral-700">
       {/* Navigation */}
-      <header className="sticky top-0 z-20 px-4 pt-3">
+      <header className="entree sticky top-0 z-20 px-4 pt-3" style={{ "--d": "0s" } as React.CSSProperties}>
         <nav className="mx-auto flex max-w-6xl items-center gap-2 rounded-full border border-neutral-200/80 bg-white/85 py-2 pl-3 pr-2 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur">
-          <Link href="/" className="mr-auto flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--b-primaire)] text-sm font-black text-[var(--b-sur-primaire)]">B</span>
-            <span className="font-display text-lg font-semibold tracking-tight text-neutral-900">Bulletin de Paie</span>
+          <Link href="/" className="mr-auto" aria-label="Accueil">
+            <Logo />
           </Link>
           <div className="hidden items-center gap-1 text-sm text-neutral-600 md:flex">
             <a href="#fonctionnalites" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Fonctionnalités</a>
             <a href="#modeles" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Modèles</a>
             <a href="#etapes" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Comment ça marche</a>
+            <a href="#tarifs" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Tarifs</a>
             <a href="#faq" className="rounded-full px-3.5 py-2 hover:text-neutral-900">FAQ</a>
           </div>
           <a href={DEPOT} className="ml-auto hidden rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-neutral-400 sm:inline-flex">GitHub</a>
@@ -81,34 +108,34 @@ export default function Accueil() {
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--b-teinte),transparent)]" />
         <div className="mx-auto max-w-4xl px-4 pb-10 pt-16 text-center sm:pt-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--b-primaire)]">Paie · Cameroun · 2026</p>
-          <h1 className="font-display mt-4 text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-950 sm:text-[64px]">
+          <p className="entree inline-flex items-center gap-2 rounded-full border border-[var(--b-ligne)] bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--b-primaire)]" style={{ "--d": "0.05s" } as React.CSSProperties}><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--b-accent)]" />Paie · Cameroun · Barèmes 2026</p>
+          <h1 style={{ "--d": "0.12s" } as React.CSSProperties} className="entree font-display mt-5 text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-950 sm:text-[64px]">
             Tes bulletins de paie, <span className="text-[var(--b-primaire)]">calculés et prêts</span> en deux minutes
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-500">
+          <p style={{ "--d": "0.2s" } as React.CSSProperties} className="entree mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-500">
             Saisis le salaire, l&apos;app calcule la CNPS, l&apos;IRPP et les taxes camerounaises. Choisis un modèle, tes couleurs, retouche ce que tu veux et télécharge le PDF.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div style={{ "--d": "0.28s" } as React.CSSProperties} className="entree mt-8 flex flex-wrap items-center justify-center gap-3">
             <BoutonCreer />
             <a href="#modeles" className="rounded-full border border-neutral-200 px-6 py-3 text-[15px] font-medium text-neutral-800 hover:border-neutral-400">Voir les modèles</a>
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-neutral-500">
-            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Gratuit, sans inscription</span>
+          <div style={{ "--d": "0.34s" } as React.CSSProperties} className="entree mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-neutral-500">
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />4 modèles gratuits, sans inscription</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-primaire)]" />Données gardées sur ton appareil</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />Open source (MIT)</span>
           </div>
         </div>
 
         {/* Vitrine : trois vrais bulletins */}
-        <div className="mx-auto max-w-6xl px-4 pb-20">
+        <div style={{ "--d": "0.42s" } as React.CSSProperties} className="entree mx-auto max-w-6xl px-4 pb-20">
           <div className="relative flex h-[420px] items-start justify-center overflow-hidden rounded-[32px] border border-neutral-200 bg-[linear-gradient(180deg,var(--b-teinte),white)] pt-12 sm:h-[480px]">
-            <div className="absolute left-1/2 top-16 hidden -translate-x-[118%] -rotate-6 shadow-2xl md:block">
-              <Miniature modele="moderne" theme={corail} largeur={280} />
+            <div className="absolute left-1/2 top-16 hidden -translate-x-[118%] -rotate-6 md:block">
+              <div className="flotte-lent shadow-2xl"><Miniature modele="graphique" theme={corail} largeur={280} /></div>
             </div>
-            <div className="absolute left-1/2 top-16 hidden translate-x-[18%] rotate-6 shadow-2xl md:block">
-              <Miniature modele="prestige" theme={cameroun} largeur={280} />
+            <div className="absolute left-1/2 top-16 hidden translate-x-[18%] rotate-6 md:block">
+              <div className="flotte-lent shadow-2xl"><Miniature modele="elegance" theme={cameroun} largeur={280} /></div>
             </div>
-            <div className="relative z-10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]">
+            <div className="flotte relative z-10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]">
               <Miniature modele="classique" theme={violet} largeur={330} />
             </div>
             <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm shadow-lg backdrop-blur">
@@ -128,7 +155,7 @@ export default function Accueil() {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {fonctionnalites.map((f) => (
-              <div key={f.titre} className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.15)]">
+              <div key={f.titre} className="revele rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.15)]">
                 <Icone d={f.icone} />
                 <h3 className="mt-4 text-[17px] font-semibold text-neutral-900">{f.titre}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{f.texte}</p>
@@ -139,27 +166,20 @@ export default function Accueil() {
       </section>
 
       {/* Modèles */}
-      <section id="modeles" className="scroll-mt-24 py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Quatre modèles, toutes les couleurs</h2>
-              <p className="mt-3 text-neutral-500">Deux modèles gratuits, deux modèles premium avec ton logo.</p>
-            </div>
-            <Link href="/creer" className="text-sm font-semibold text-[var(--b-primaire)] hover:underline">Essayer maintenant →</Link>
+      <section id="modeles" className="scroll-mt-24 overflow-hidden py-20">
+        <div className="revele mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4">
+          <div>
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Huit modèles, toutes les couleurs</h2>
+            <p className="mt-3 text-neutral-500">Quatre modèles gratuits, quatre modèles premium avec ton logo. Chaque palette s&apos;applique à tous.</p>
           </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(
-              [
-                ["classique", "Classique", "Bandeau de couleur et blocs encadrés.", false, violet],
-                ["epure", "Épuré", "Sobre et économe en encre.", false, nuit],
-                ["moderne", "Moderne", "Colonne latérale colorée, logo.", true, corail],
-                ["prestige", "Prestige", "En-tête centré, synthèse chiffrée.", true, cameroun],
-              ] as const
-            ).map(([id, nom, texte, premium, theme]) => (
-              <Link key={id} href="/creer" className="group rounded-2xl border border-neutral-200 p-3 transition hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(0,0,0,0.25)]">
+          <Link href="/creer" className="text-sm font-semibold text-[var(--b-primaire)] hover:underline">Voir tous les modèles dans l&apos;éditeur →</Link>
+        </div>
+        <div className="relative mt-10 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <div className="defile gap-5 py-4">
+            {[...vitrine, ...vitrine].map(([id, nom, premium, theme], i) => (
+              <Link key={i} href="/creer" aria-hidden={i >= vitrine.length} tabIndex={i >= vitrine.length ? -1 : undefined} className="group w-[236px] shrink-0 rounded-2xl border border-neutral-200 bg-white p-3 transition hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.3)]">
                 <div className="flex justify-center overflow-hidden rounded-xl bg-neutral-100 pt-4">
-                  <Miniature modele={id} theme={theme} largeur={210} className="h-[220px]! rounded-b-none shadow-lg" />
+                  <Miniature modele={id} theme={theme} largeur={200} className="h-[210px]! rounded-b-none shadow-lg transition group-hover:scale-[1.03]" />
                 </div>
                 <div className="mt-3 flex items-center justify-between px-1">
                   <span className="font-semibold text-neutral-900">{nom}</span>
@@ -167,7 +187,6 @@ export default function Accueil() {
                     {premium ? "Premium" : "Gratuit"}
                   </span>
                 </div>
-                <p className="px-1 pb-1 text-sm text-neutral-500">{texte}</p>
               </Link>
             ))}
           </div>
@@ -176,35 +195,90 @@ export default function Accueil() {
 
       {/* Étapes */}
       <section id="etapes" className="scroll-mt-24 bg-neutral-50 py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-display text-center text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Comment ça marche</h2>
-          <ol className="mt-12 grid gap-4 md:grid-cols-3">
-            {etapes.map((e, i) => (
-              <li key={e.titre} className="relative rounded-2xl border border-neutral-200 bg-white p-6">
-                <span className="font-display grid h-10 w-10 place-items-center rounded-full bg-[var(--b-primaire)] text-lg font-semibold text-[var(--b-sur-primaire)]">{i + 1}</span>
-                <h3 className="mt-4 text-[17px] font-semibold text-neutral-900">{e.titre}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{e.texte}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-10 text-center">
-            <BoutonCreer />
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-2">
+          <div className="revele">
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Comment ça marche</h2>
+            <p className="mt-3 text-neutral-500">Trois étapes, et ton bulletin est prêt à signer.</p>
+            <ol className="mt-8 space-y-3">
+              {etapes.map((e, i) => (
+                <li key={e.titre} className="flex gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
+                  <span className="font-display grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--b-primaire)] text-lg font-semibold text-[var(--b-sur-primaire)]">{i + 1}</span>
+                  <div>
+                    <h3 className="text-[17px] font-semibold text-neutral-900">{e.titre}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-neutral-500">{e.texte}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8">
+              <BoutonCreer />
+            </div>
+          </div>
+
+          {/* Maquette animée : saisie → bulletin */}
+          <div aria-hidden className="revele relative mx-auto hidden h-[440px] w-full max-w-[520px] sm:block">
+            <div className="absolute left-0 top-6 z-10 w-[270px] rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.3)]">
+              <p className="text-sm font-semibold text-neutral-900">Éléments de paie</p>
+              {[
+                ["Salarié", salarieExemple.nom, "0s"],
+                ["Salaire de base", "350 000 FCFA", "0.6s"],
+                ["Prime", "50 000 FCFA", "1.2s"],
+                ["Transport", "20 000 FCFA", "1.8s"],
+              ].map(([l, v, d]) => (
+                <div key={l} className="mt-3">
+                  <p className="text-[11px] text-neutral-500">{l}</p>
+                  <div className="mt-1 h-9 rounded-lg border border-neutral-200 px-2.5 text-sm leading-9 text-neutral-900">
+                    <span className="frappe" style={{ "--d": d } as React.CSSProperties}>{v}</span>
+                  </div>
+                </div>
+              ))}
+              <div className="mt-4 rounded-full bg-[var(--b-primaire)] py-2 text-center text-sm font-semibold text-[var(--b-sur-primaire)]">Calculer</div>
+            </div>
+            <div className="genere absolute right-0 top-0 rotate-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.4)]">
+              <Miniature modele="classique" theme={violet} largeur={290} />
+            </div>
+            <div className="genere absolute bottom-2 right-6 z-20 rounded-2xl bg-neutral-950 px-4 py-3 text-white shadow-xl">
+              <p className="text-[10px] uppercase tracking-wider text-neutral-400">Net à payer</p>
+              <p className="font-display text-xl font-semibold text-[var(--b-accent)]">{fcfa(resultatExemple.netAPayer)} FCFA</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Bandeau sombre */}
-      <section className="px-4 py-20">
-        <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[28px] bg-neutral-950 px-8 py-12 text-white sm:px-12">
-          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[var(--b-primaire)] opacity-40 blur-3xl" />
-          <div className="relative max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Bientôt · Premium</span>
-            <h2 className="font-display mt-4 text-3xl font-semibold leading-tight tracking-[-0.02em]">Modèles Moderne et Prestige, avec ton logo, à petit prix</h2>
-            <p className="mt-3 text-neutral-300">Tu peux déjà les voir en aperçu dans l&apos;éditeur. Le reste de l&apos;app reste gratuit et open source.</p>
+      {/* Tarifs */}
+      <section id="tarifs" className="scroll-mt-24 py-20">
+        <div className="mx-auto max-w-5xl px-4">
+          <div className="revele mx-auto max-w-2xl text-center">
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Gratuit pour l&apos;essentiel</h2>
+            <p className="mt-3 text-neutral-500">Pas d&apos;abonnement : tu paies seulement les bulletins premium que tu imprimes.</p>
           </div>
-          <div className="relative flex flex-wrap gap-3">
-            <BoutonCreer>Commencer gratuitement</BoutonCreer>
-            <a href={DEPOT} className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium hover:bg-white/10">Voir le code</a>
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            <div className="revele flex flex-col rounded-3xl border border-neutral-200 p-8">
+              <p className="font-semibold text-neutral-900">Gratuit</p>
+              <p className="font-display mt-3 text-5xl font-semibold tracking-tight text-neutral-950">0 <span className="text-lg font-normal text-neutral-500">FCFA</span></p>
+              <p className="mt-2 text-sm text-neutral-500">Pour toujours, sans compte.</p>
+              <ul className="mt-6 flex-1 space-y-2.5 text-sm">
+                {["4 modèles : Classique, Épuré, Compact, Administratif", "Calcul CNPS, IRPP, CAC, CFC, RAV, TDL", "8 palettes et couleurs sur mesure", "PDF, impression, plusieurs salariés", "Mode simulation"].map((t) => (
+                  <li key={t} className="flex gap-2.5"><Coche />{t}</li>
+                ))}
+              </ul>
+              <BoutonCreer className="mt-8 justify-center bg-neutral-950! text-white! shadow-none!">Commencer gratuitement</BoutonCreer>
+            </div>
+            <div className="revele relative flex flex-col overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white">
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[var(--b-primaire)] opacity-50 blur-3xl" />
+              <div className="relative flex items-center justify-between">
+                <p className="font-semibold">Premium</p>
+                <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Mobile Money</span>
+              </div>
+              <p className="font-display relative mt-3 text-5xl font-semibold tracking-tight">{fcfa(PRIX_PREMIUM)} <span className="text-lg font-normal text-neutral-400">FCFA / bulletin</span></p>
+              <p className="relative mt-2 text-sm text-neutral-400">MTN MoMo, Orange Money ou carte, via Notch Pay.</p>
+              <ul className="relative mt-6 flex-1 space-y-2.5 text-sm text-neutral-200">
+                {["Tout le gratuit, plus :", "4 modèles premium : Moderne, Prestige, Élégance, Graphique", "Logo de ton entreprise sur le bulletin", "Achat à l'unité ou par lot, sans abonnement"].map((t) => (
+                  <li key={t} className="flex gap-2.5"><Coche clair />{t}</li>
+                ))}
+              </ul>
+              <BoutonCreer className="relative mt-8 justify-center">Essayer un modèle premium</BoutonCreer>
+            </div>
           </div>
         </div>
       </section>
@@ -227,9 +301,22 @@ export default function Accueil() {
         </div>
       </section>
 
+      {/* Appel final */}
+      <section className="px-4 pb-20">
+        <div className="revele relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[var(--b-primaire)] px-8 py-14 text-center text-[var(--b-sur-primaire)]">
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[70%] -translate-x-1/2 rounded-full bg-white opacity-15 blur-3xl" />
+          <h2 className="font-display relative text-4xl font-semibold tracking-[-0.02em]">Ton prochain bulletin est à deux minutes</h2>
+          <p className="relative mx-auto mt-3 max-w-xl opacity-80">Aucune inscription. Tes données restent sur ton appareil.</p>
+          <Link href="/creer" className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-7 py-3.5 font-semibold text-[var(--b-sur-accent)] transition hover:-translate-y-0.5">
+            Créer mon bulletin de paie
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+          </Link>
+        </div>
+      </section>
+
       <footer className="border-t border-neutral-100 py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm text-neutral-400">
-          <span>Bulletin de Paie · open source, licence MIT</span>
+          <span className="flex items-center gap-3"><Logo /><span>· open source, licence MIT</span></span>
           <span>Barèmes 2026 issus de sources secondaires, à vérifier avant usage officiel.</span>
           <a href={DEPOT} className="hover:text-neutral-700">GitHub</a>
         </div>
