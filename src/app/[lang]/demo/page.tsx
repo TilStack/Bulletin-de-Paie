@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HautDePage } from "@/components/HautDePage";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Mascotte } from "@/components/Mascotte";
@@ -70,6 +71,7 @@ export default async function Demo({ params }: PageProps<"/[lang]/demo">) {
           </div>
         </section>
       </main>
+      <HautDePage />
       <footer className="border-t border-neutral-100 py-6">
         <LiensLegaux className="mx-auto max-w-6xl justify-center px-4 text-xs text-neutral-400" />
       </footer>

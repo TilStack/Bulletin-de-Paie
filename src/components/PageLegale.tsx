@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HautDePage } from "@/components/HautDePage";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Reglages } from "@/components/Reglages";
@@ -68,6 +69,7 @@ export async function PageLegale({ params, id }: { params: Promise<{ lang: strin
           ))}
         </div>
       </main>
+      <HautDePage />
     </div>
   );
 }

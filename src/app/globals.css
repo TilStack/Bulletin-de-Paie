@@ -617,3 +617,74 @@ body {
     zoom: 1 !important;
   }
 }
+
+/* Cartes épinglées (fonctionnalités de l'accueil) : légère inclinaison, punaise, redressement au survol. */
+.epingle {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -14px rgb(0 0 0 / 0.25);
+  transform-origin: 50% 0;
+  transition: rotate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), translate 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.epingle:hover,
+.epingle:focus-within {
+  rotate: 0deg;
+  translate: 0 -6px;
+  border-color: color-mix(in oklab, var(--b-primaire) 35%, transparent);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.04), 0 22px 40px -18px color-mix(in oklab, var(--b-primaire) 45%, rgb(0 0 0 / 0.35));
+}
+.punaise {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%), radial-gradient(circle at 50% 50%, var(--b-primaire) 0 62%, color-mix(in oklab, var(--b-primaire) 70%, #000) 63% 100%);
+  box-shadow: 0 3px 4px -1px rgb(0 0 0 / 0.35), inset 0 -2px 3px rgb(0 0 0 / 0.25);
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.punaise::after {
+  /* ombre portée de la pointe sur la carte */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 17px;
+  width: 8px;
+  height: 4px;
+  margin-left: -1px;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.18);
+  filter: blur(1.5px);
+}
+.revele:nth-child(even) .punaise {
+  background: radial-gradient(circle at 35% 30%, #fff9 0 18%, transparent 19%), radial-gradient(circle at 50% 50%, var(--b-accent) 0 62%, color-mix(in oklab, var(--b-accent) 70%, #000) 63% 100%);
+}
+.epingle:hover .punaise {
+  animation: punaise-tape 0.55s ease;
+}
+.icone-epingle {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.epingle:hover .icone-epingle {
+  transform: rotate(-8deg) scale(1.12);
+}
+@keyframes punaise-tape {
+  0% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-5px) rotate(-12deg); }
+  65% { transform: translateY(1px) rotate(6deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .epingle,
+  .punaise,
+  .icone-epingle {
+    transition: none;
+  }
+  .epingle:hover .punaise {
+    animation: none;
+  }
+  .epingle:hover .icone-epingle {
+    transform: none;
+  }
+}

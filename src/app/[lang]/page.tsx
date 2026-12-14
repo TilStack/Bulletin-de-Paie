@@ -10,6 +10,7 @@ import type { IdModele } from "@/components/modeles";
 import { Reglages } from "@/components/Reglages";
 import { MenuMobile } from "@/components/MenuMobile";
 import { LiensLegaux } from "@/components/LiensLegaux";
+import { HautDePage } from "@/components/HautDePage";
 import { chemin, dictionnaire, estLangue, type Langue } from "@/lib/i18n";
 
 const DEPOT = "https://github.com/TilStack/Bulletin-de-Paie";
@@ -197,10 +198,15 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {a.fonctionnalites.map((f, i) => (
-              <div key={f.titre} className="revele rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.15)]">
-                <Icone d={icones[i]} />
-                <h3 className="mt-4 text-[17px] font-semibold text-neutral-900">{f.titre}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{f.texte}</p>
+              <div key={f.titre} className="revele pt-3">
+                <article className={`epingle group relative h-full rounded-2xl border border-neutral-200 bg-white p-6 pt-8 ${["-rotate-1", "rotate-[0.8deg]", "-rotate-[0.6deg]", "rotate-[0.6deg]", "-rotate-[0.9deg]", "rotate-1"][i % 6]}`}>
+                  <span aria-hidden className="punaise" />
+                  <span className="icone-epingle inline-block">
+                    <Icone d={icones[i]} />
+                  </span>
+                  <h3 className="mt-4 text-[17px] font-semibold text-neutral-900">{f.titre}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{f.texte}</p>
+                </article>
               </div>
             ))}
           </div>
@@ -369,6 +375,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
         </div>
         <LiensLegaux className="mx-auto mt-4 max-w-6xl px-4 text-xs text-neutral-400" />
       </footer>
+      <HautDePage />
     </div>
   );
 }
