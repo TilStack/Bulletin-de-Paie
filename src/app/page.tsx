@@ -1,295 +1,238 @@
-"use client";
-
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChoixModele } from "@/components/ChoixModele";
-import { modeleParId } from "@/components/modeles";
-import { telechargerPdf } from "@/lib/pdf";
-import { premiumDebloque } from "@/lib/premium";
-import { Editeur } from "@/components/Editeur";
-import { calculerPour } from "@/lib/bulletin";
-import { CLE_STOCKAGE, estEtatValide, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
+import Link from "next/link";
+import { Miniature } from "@/components/Miniature";
+import { palettes, variablesTheme } from "@/lib/theme";
 import { fcfa } from "@/lib/format";
-import { Palettes } from "@/components/Palettes";
-import { themeValide, variablesTheme } from "@/lib/theme";
+import { resultatExemple } from "@/lib/exemple";
 
+const DEPOT = "https://github.com/TilStack/Bulletin-de-Paie";
+const violet = palettes[0];
+const corail = palettes[1];
+const cameroun = palettes[2];
+const nuit = palettes[5];
 
-export default function Page() {
-  const [etat, setEtat] = useState<EtatApp | null>(null);
-  const [impression, setImpression] = useState<"un" | "tous">("un");
-  const fichier = useRef<HTMLInputElement>(null);
-  const apercu = useRef<HTMLDivElement>(null);
-  const lot = useRef<HTMLDivElement>(null);
-  const [export_, setExport] = useState<"aucun" | "un" | "tous">("aucun");
-
-  // Chargement depuis le navigateur, après hydratation.
-  useEffect(() => {
-    let initial = etatInitial();
-    try {
-      const brut = localStorage.getItem(CLE_STOCKAGE);
-      if (brut) {
-        const lu: unknown = JSON.parse(brut);
-        if (estEtatValide(lu)) initial = lu;
-      }
-    } catch {
-      /* stockage illisible : on repart de l'exemple */
-    }
-    setEtat(initial); // eslint-disable-line react-hooks/set-state-in-effect
-  }, []);
-
-  useEffect(() => {
-    if (etat) localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
-  }, [etat]);
-
-  useEffect(() => {
-    const fin = () => setImpression("un");
-    window.addEventListener("afterprint", fin);
-    return () => window.removeEventListener("afterprint", fin);
-  }, []);
-
-  const resultats = useMemo(() => {
-    if (!etat) return new Map();
-    return new Map(etat.salaries.map((s) => [s.id, calculerPour(etat, s)]));
-  }, [etat]);
-
-  if (!etat) return <main className="grid min-h-screen place-items-center text-neutral-500">Chargement…</main>;
-
-  const maj = (f: (e: EtatApp) => EtatApp) => setEtat((e) => (e ? f(e) : e));
-  const verrouille = modeleParId(etat.modele).premium && !premiumDebloque();
-  const salarie = etat.salaries.find((s) => s.id === etat.selection) ?? etat.salaries[0];
-  const resultat = resultats.get(salarie.id)!;
-  // Toute modification du formulaire régénère l'aperçu et efface les retouches manuelles.
-  const cleApercu = JSON.stringify([etat.employeur, etat.periode, salarie, etat.modele, etat.simulation, etat.logo]);
-
-  const imprimer = (mode: "un" | "tous") => {
-    if (verrouille) return;
-    setImpression(mode);
-    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
-  };
-
-  const nomPdf = (s = salarie) =>
-    `${etat.simulation ? "simulation" : "bulletin"}-${etat.periode.mois}-${s.nom.trim().replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "salarie"}.pdf`;
-
-  const telecharger = async (mode: "un" | "tous") => {
-    if (verrouille || export_ !== "aucun") return;
-    setExport(mode);
-    try {
-      if (mode === "tous") await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const racine = mode === "un" ? apercu.current : lot.current;
-      const feuilles = [...(racine?.querySelectorAll<HTMLElement>(".bulletin") ?? [])];
-      await telechargerPdf(feuilles, mode === "un" ? nomPdf() : `${etat.simulation ? "simulations" : "bulletins"}-${etat.periode.mois}.pdf`);
-    } catch (e) {
-      console.error(e);
-      window.alert("Le PDF n'a pas pu être généré. Utilise « Imprimer » puis « Enregistrer en PDF ».");
-    } finally {
-      setExport("aucun");
-    }
-  };
-
-  const exporter = () => {
-    const blob = new Blob([JSON.stringify(etat, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `paie-${etat.periode.mois}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
-  const importer = async (f: File) => {
-    try {
-      const lu: unknown = JSON.parse(await f.text());
-      if (!estEtatValide(lu)) throw new Error();
-      setEtat(lu);
-    } catch {
-      window.alert("Fichier invalide : ce n'est pas une sauvegarde de Bulletin de Paie.");
-    }
-  };
-
-  const ajouterSalarie = () => {
-    const s = nouveauSalarie();
-    maj((e) => ({ ...e, salaries: [...e.salaries, s], selection: s.id }));
-  };
-
-  const dupliquerSalarie = () => {
-    const s = { ...structuredClone(salarie), id: nouvelId(), nom: `${salarie.nom} (copie)` };
-    maj((e) => ({ ...e, salaries: [...e.salaries, s], selection: s.id }));
-  };
-
-  const supprimerSalarie = () => {
-    if (etat.salaries.length === 1) return;
-    if (!window.confirm(`Supprimer ${salarie.nom} ?`)) return;
-    maj((e) => {
-      const reste = e.salaries.filter((s) => s.id !== salarie.id);
-      return { ...e, salaries: reste, selection: reste[0].id };
-    });
-  };
-
-  const theme = themeValide(etat.theme);
-  const infoModele = modeleParId(etat.modele);
-  const Modele = infoModele.composant;
-  const simulation = !!etat.simulation;
-  const premiumLibre = premiumDebloque();
-  const pilule = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition";
-
+function Icone({ d }: { d: string }) {
   return (
-    <div style={variablesTheme(theme)} className="min-h-screen bg-white text-neutral-700">
-      {/* Barre de navigation flottante */}
-      <header className="no-print sticky top-0 z-20 px-4 pt-3">
+    <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--b-teinte)] text-[var(--b-primaire)]">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d={d} />
+      </svg>
+    </span>
+  );
+}
+
+function BoutonCreer({ className = "", children = "Créer mon bulletin de paie" }: { className?: string; children?: React.ReactNode }) {
+  return (
+    <Link
+      href="/creer"
+      className={`inline-flex items-center gap-2 rounded-full bg-[var(--b-primaire)] px-6 py-3 text-[15px] font-semibold text-[var(--b-sur-primaire)] shadow-[0_8px_24px_-8px_var(--b-primaire)] transition hover:-translate-y-0.5 hover:opacity-95 ${className}`}
+    >
+      {children}
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+    </Link>
+  );
+}
+
+const fonctionnalites = [
+  { titre: "Calcul automatique 2026", texte: "PVID, IRPP, CAC, CFC, RAV et TDL calculés selon les barèmes camerounais, charges patronales comprises.", icone: "M4 4h16v16H4zM8 8h8M8 12h3m2 0h3M8 16h3m2 0h3" },
+  { titre: "Tout est retouchable", texte: "Clique sur n'importe quel texte du bulletin pour l'ajuster avant d'imprimer. Sans IA, sans détour.", icone: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" },
+  { titre: "Tes couleurs", texte: "8 palettes prêtes ou tes propres couleurs. Le texte s'adapte pour rester lisible.", icone: "M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5S13.3 15 14.5 15H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01" },
+  { titre: "PDF en un clic", texte: "Télécharge le bulletin affiché, ou ceux de tous tes salariés dans un seul PDF, une page chacun.", icone: "M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" },
+  { titre: "Plusieurs salariés", texte: "Ajoute, duplique et passe d'un salarié à l'autre. Cumuls annuels inclus.", icone: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8" },
+  { titre: "Privé et open source", texte: "Tes données restent dans ton navigateur. Le code est public, sous licence MIT.", icone: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3zM9 12l2 2 4-4" },
+];
+
+const etapes = [
+  { titre: "Renseigne l'entreprise et le salarié", texte: "Raison sociale, NIU, matricule, emploi… Tout est sauvegardé automatiquement." },
+  { titre: "Ajoute les éléments de paie", texte: "Salaire de base, primes, heures sup, indemnités. Les retenues se calculent en direct." },
+  { titre: "Choisis ton modèle et imprime", texte: "Modèle, couleurs, dernières retouches, puis PDF ou impression." },
+];
+
+const faq = [
+  { q: "Les calculs sont-ils à jour ?", r: "Le moteur applique les barèmes 2026 (CNPS plafonnée à 750 000 FCFA, IRPP par tranches, CAC, CFC, RAV, TDL). Les sources et les points à confirmer sont publiés dans le dépôt : vérifie tes bulletins avant tout usage officiel." },
+  { q: "Mes données sont-elles envoyées quelque part ?", r: "Non. Tout reste dans ton navigateur. Tu peux exporter une sauvegarde JSON et la réimporter sur un autre poste." },
+  { q: "C'est gratuit ?", r: "Oui : les modèles Classique et Épuré, les palettes, le PDF et la simulation sont gratuits. Les modèles Moderne et Prestige feront partie d'une offre premium à petit prix." },
+  { q: "À quoi sert le mode simulation ?", r: "À estimer un net à partir d'un brut, pour une embauche ou un budget. Le document porte un filigrane « Simulation · sans valeur » et ne peut pas servir de bulletin de paie." },
+];
+
+export default function Accueil() {
+  return (
+    <div style={variablesTheme(violet)} className="min-h-screen bg-white text-neutral-700">
+      {/* Navigation */}
+      <header className="sticky top-0 z-20 px-4 pt-3">
         <nav className="mx-auto flex max-w-6xl items-center gap-2 rounded-full border border-neutral-200/80 bg-white/85 py-2 pl-3 pr-2 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur">
-          <a href="#" className="mr-auto flex items-center gap-2">
+          <Link href="/" className="mr-auto flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--b-primaire)] text-sm font-black text-[var(--b-sur-primaire)]">B</span>
             <span className="font-display text-lg font-semibold tracking-tight text-neutral-900">Bulletin de Paie</span>
-          </a>
-          <div className="hidden items-center gap-1 md:flex">
-            <a href="#saisie" className={`${pilule} text-neutral-600 hover:text-neutral-900`}>Saisie</a>
-            <a href="#couleurs" className={`${pilule} text-neutral-600 hover:text-neutral-900`}>Couleurs</a>
-            <a href="#apercu" className={`${pilule} text-neutral-600 hover:text-neutral-900`}>Aperçu</a>
+          </Link>
+          <div className="hidden items-center gap-1 text-sm text-neutral-600 md:flex">
+            <a href="#fonctionnalites" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Fonctionnalités</a>
+            <a href="#modeles" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Modèles</a>
+            <a href="#etapes" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Comment ça marche</a>
+            <a href="#faq" className="rounded-full px-3.5 py-2 hover:text-neutral-900">FAQ</a>
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            <div className="hidden items-center rounded-full border border-neutral-200 p-0.5 sm:flex">
-              <button className="rounded-full px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100" onClick={exporter}>Exporter</button>
-              <button className="rounded-full px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100" onClick={() => fichier.current?.click()}>Importer</button>
-            </div>
-            <input
-              ref={fichier}
-              type="file"
-              accept="application/json"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void importer(f);
-                e.target.value = "";
-              }}
-            />
-            <button className={`${pilule} border border-neutral-200 text-neutral-700 hover:border-neutral-400 disabled:opacity-40`} disabled={verrouille} onClick={() => imprimer("un")} title="Imprimer">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></svg>
-              <span className="hidden sm:inline">Imprimer</span>
-            </button>
-            <button className={`${pilule} bg-[var(--b-primaire)] text-[var(--b-sur-primaire)] shadow-sm hover:opacity-90 disabled:opacity-50`} disabled={verrouille || export_ !== "aucun"} onClick={() => void telecharger("un")}>
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" /></svg>
-              {export_ === "un" ? "Génération…" : "Télécharger PDF"}
-            </button>
-          </div>
+          <a href={DEPOT} className="ml-auto hidden rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-neutral-400 sm:inline-flex">GitHub</a>
+          <Link href="/creer" className="rounded-full bg-[var(--b-primaire)] px-4 py-2 text-sm font-medium text-[var(--b-sur-primaire)] hover:opacity-90">
+            Créer un bulletin
+          </Link>
         </nav>
       </header>
 
-      {/* En-tête */}
-      <section className="no-print mx-auto max-w-3xl px-4 pb-8 pt-12 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--b-primaire)]">CNPS · IRPP · CAC · CFC · RAV · TDL</p>
-        <h1 className="font-display mt-3 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-neutral-950 sm:text-5xl">
-          Ton bulletin de paie, <span className="text-[var(--b-primaire)]">prêt à imprimer</span>
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-neutral-500">
-          Saisis les éléments de paie, l&apos;app calcule les retenues camerounaises 2026. Retouche n&apos;importe quel texte, choisis tes couleurs, imprime.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-neutral-500">
-          <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{etat.salaries.length} salarié{etat.salaries.length > 1 ? "s" : ""}</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-primaire)]" />Masse nette {fcfa([...resultats.values()].reduce((t, r) => t + r.netAPayer, 0))} FCFA</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />Données gardées dans ton navigateur</span>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--b-teinte),transparent)]" />
+        <div className="mx-auto max-w-4xl px-4 pb-10 pt-16 text-center sm:pt-20">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--b-primaire)]">Paie · Cameroun · 2026</p>
+          <h1 className="font-display mt-4 text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-950 sm:text-[64px]">
+            Tes bulletins de paie, <span className="text-[var(--b-primaire)]">calculés et prêts</span> en deux minutes
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-500">
+            Saisis le salaire, l&apos;app calcule la CNPS, l&apos;IRPP et les taxes camerounaises. Choisis un modèle, tes couleurs, retouche ce que tu veux et télécharge le PDF.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <BoutonCreer />
+            <a href="#modeles" className="rounded-full border border-neutral-200 px-6 py-3 text-[15px] font-medium text-neutral-800 hover:border-neutral-400">Voir les modèles</a>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-neutral-500">
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Gratuit, sans inscription</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-primaire)]" />Données gardées sur ton appareil</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />Open source (MIT)</span>
+          </div>
+        </div>
+
+        {/* Vitrine : trois vrais bulletins */}
+        <div className="mx-auto max-w-6xl px-4 pb-20">
+          <div className="relative flex h-[420px] items-start justify-center overflow-hidden rounded-[32px] border border-neutral-200 bg-[linear-gradient(180deg,var(--b-teinte),white)] pt-12 sm:h-[480px]">
+            <div className="absolute left-1/2 top-16 hidden -translate-x-[118%] -rotate-6 shadow-2xl md:block">
+              <Miniature modele="moderne" theme={corail} largeur={280} />
+            </div>
+            <div className="absolute left-1/2 top-16 hidden translate-x-[18%] rotate-6 shadow-2xl md:block">
+              <Miniature modele="prestige" theme={cameroun} largeur={280} />
+            </div>
+            <div className="relative z-10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]">
+              <Miniature modele="classique" theme={violet} largeur={330} />
+            </div>
+            <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm shadow-lg backdrop-blur">
+              Brut 420 000 FCFA → <span className="font-semibold text-neutral-950">net {fcfa(resultatExemple.netAPayer)} FCFA</span>
+            </div>
+          </div>
+          <p className="mt-4 text-center text-xs text-neutral-400">CNPS · IRPP · CAC · CFC · RAV · TDL calculés automatiquement</p>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-16 lg:grid-cols-[420px_1fr]">
-        <aside id="saisie" className="no-print space-y-4">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-neutral-900">Salariés</h2>
-              <button className="text-xs font-medium text-[var(--b-primaire)] hover:underline" onClick={ajouterSalarie}>+ Ajouter</button>
-            </div>
-            <ul className="max-h-56 space-y-1 overflow-y-auto">
-              {etat.salaries.map((s) => {
-                const actif = s.id === salarie.id;
-                return (
-                  <li key={s.id}>
-                    <button
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${actif ? "bg-[var(--b-teinte)] font-medium text-neutral-900 ring-1 ring-[var(--b-ligne)]" : "hover:bg-neutral-50"}`}
-                      onClick={() => maj((e) => ({ ...e, selection: s.id }))}
-                    >
-                      <span className="truncate">{s.nom}</span>
-                      <span className="tabular-nums text-xs text-neutral-500">{fcfa(resultats.get(s.id)?.netAPayer ?? 0)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-3 flex flex-wrap gap-2 whitespace-nowrap border-t border-neutral-100 pt-3 text-xs">
-              <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400" onClick={dupliquerSalarie}>Dupliquer</button>
-              <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400 disabled:opacity-40" disabled={etat.salaries.length === 1} onClick={supprimerSalarie}>Supprimer</button>
-              <button className="ml-auto rounded-full bg-neutral-950 px-3 py-1 font-medium text-white hover:bg-neutral-800 disabled:opacity-40" disabled={verrouille || export_ !== "aucun"} onClick={() => void telecharger("tous")} title="Un bulletin par page, sans les retouches manuelles">
-                {export_ === "tous" ? "Génération…" : `PDF ×${etat.salaries.length}`}
-              </button>
-              <button className="rounded-full border border-neutral-200 px-3 py-1 hover:border-neutral-400 disabled:opacity-40" disabled={verrouille} onClick={() => imprimer("tous")} title="Imprimer un bulletin par page">
-                Imprimer tous
-              </button>
-            </div>
+      {/* Fonctionnalités */}
+      <section id="fonctionnalites" className="scroll-mt-24 bg-neutral-50 py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Tout ce qu&apos;il faut, rien de plus</h2>
+            <p className="mt-3 text-neutral-500">Pensé pour les TPE, les associations et les indépendants qui font leur paie eux-mêmes.</p>
           </div>
-
-          <ChoixModele
-            modele={infoModele.id}
-            simulation={simulation}
-            logo={etat.logo}
-            premiumLibre={premiumLibre}
-            onModele={(id) => maj((e) => ({ ...e, modele: id }))}
-            onSimulation={(v) => maj((e) => ({ ...e, simulation: v }))}
-            onLogo={(logo) => maj((e) => ({ ...e, logo }))}
-          />
-
-          <div id="couleurs">
-            <Palettes theme={theme} onChange={(t) => maj((e) => ({ ...e, theme: t }))} />
-          </div>
-
-          <Editeur etat={etat} maj={maj} />
-
-          <button
-            className="w-full rounded-full px-3 py-2 text-xs text-neutral-400 hover:bg-neutral-50 hover:text-neutral-700"
-            onClick={() => window.confirm("Effacer toutes les données et repartir de l'exemple ?") && setEtat(etatInitial())}
-          >
-            Réinitialiser toutes les données
-          </button>
-        </aside>
-
-        <main id="apercu" className="min-w-0">
-          <div className="no-print mb-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[var(--b-primaire)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--b-sur-primaire)]">Aperçu</span>
-            <span className="text-xs text-neutral-500">Clique sur un texte du bulletin pour le retoucher. Modifier le formulaire régénère le bulletin.</span>
-          </div>
-          {resultat.avertissements.length > 0 && (
-            <div className="no-print mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
-              {resultat.avertissements.map((a: string) => <p key={a}>{a}</p>)}
-            </div>
-          )}
-          {verrouille && (
-            <div className="no-print mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-neutral-950 px-4 py-3 text-sm text-white">
-              <span className="rounded-full bg-[var(--b-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Premium</span>
-              <span className="flex-1">Le modèle {infoModele.nom} est en aperçu. Son impression et son export PDF arrivent avec l&apos;offre premium.</span>
-              <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => maj((e) => ({ ...e, modele: "classique" }))}>Revenir au Classique</button>
-            </div>
-          )}
-          <div className="apercu-cadre overflow-x-auto rounded-3xl bg-neutral-100 p-4 sm:p-8 lg:sticky lg:top-24">
-            <div ref={apercu} className={impression === "tous" ? "hidden" : ""}>
-              <Modele key={cleApercu} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
-            </div>
-            {impression === "tous" && (
-              <div className="hidden print:block">
-                {etat.salaries.map((s) => (
-                  <div key={s.id} className="saut-page">
-                    <Modele theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={s} resultat={resultats.get(s.id)!} />
-                  </div>
-                ))}
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {fonctionnalites.map((f) => (
+              <div key={f.titre} className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.15)]">
+                <Icone d={f.icone} />
+                <h3 className="mt-4 text-[17px] font-semibold text-neutral-900">{f.titre}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{f.texte}</p>
               </div>
-            )}
+            ))}
           </div>
-          {export_ === "tous" && (
-            <div ref={lot} aria-hidden className="no-print fixed left-[-10000px] top-0">
-              {etat.salaries.map((s) => (
-                <Modele key={s.id} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={s} resultat={resultats.get(s.id)!} />
-              ))}
-            </div>
-          )}
-        </main>
-      </div>
+        </div>
+      </section>
 
-      <footer className="no-print border-t border-neutral-100 py-6 text-center text-xs text-neutral-400">
-        Projet open source sous licence MIT · Taux 2026 issus de sources secondaires, à vérifier avant usage réel.
+      {/* Modèles */}
+      <section id="modeles" className="scroll-mt-24 py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Quatre modèles, toutes les couleurs</h2>
+              <p className="mt-3 text-neutral-500">Deux modèles gratuits, deux modèles premium avec ton logo.</p>
+            </div>
+            <Link href="/creer" className="text-sm font-semibold text-[var(--b-primaire)] hover:underline">Essayer maintenant →</Link>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                ["classique", "Classique", "Bandeau de couleur et blocs encadrés.", false, violet],
+                ["epure", "Épuré", "Sobre et économe en encre.", false, nuit],
+                ["moderne", "Moderne", "Colonne latérale colorée, logo.", true, corail],
+                ["prestige", "Prestige", "En-tête centré, synthèse chiffrée.", true, cameroun],
+              ] as const
+            ).map(([id, nom, texte, premium, theme]) => (
+              <Link key={id} href="/creer" className="group rounded-2xl border border-neutral-200 p-3 transition hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(0,0,0,0.25)]">
+                <div className="flex justify-center overflow-hidden rounded-xl bg-neutral-100 pt-4">
+                  <Miniature modele={id} theme={theme} largeur={210} className="h-[220px]! rounded-b-none shadow-lg" />
+                </div>
+                <div className="mt-3 flex items-center justify-between px-1">
+                  <span className="font-semibold text-neutral-900">{nom}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${premium ? "bg-neutral-950 text-[var(--b-accent)]" : "bg-emerald-50 text-emerald-700"}`}>
+                    {premium ? "Premium" : "Gratuit"}
+                  </span>
+                </div>
+                <p className="px-1 pb-1 text-sm text-neutral-500">{texte}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Étapes */}
+      <section id="etapes" className="scroll-mt-24 bg-neutral-50 py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="font-display text-center text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Comment ça marche</h2>
+          <ol className="mt-12 grid gap-4 md:grid-cols-3">
+            {etapes.map((e, i) => (
+              <li key={e.titre} className="relative rounded-2xl border border-neutral-200 bg-white p-6">
+                <span className="font-display grid h-10 w-10 place-items-center rounded-full bg-[var(--b-primaire)] text-lg font-semibold text-[var(--b-sur-primaire)]">{i + 1}</span>
+                <h3 className="mt-4 text-[17px] font-semibold text-neutral-900">{e.titre}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{e.texte}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 text-center">
+            <BoutonCreer />
+          </div>
+        </div>
+      </section>
+
+      {/* Bandeau sombre */}
+      <section className="px-4 py-20">
+        <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[28px] bg-neutral-950 px-8 py-12 text-white sm:px-12">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[var(--b-primaire)] opacity-40 blur-3xl" />
+          <div className="relative max-w-xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Bientôt · Premium</span>
+            <h2 className="font-display mt-4 text-3xl font-semibold leading-tight tracking-[-0.02em]">Modèles Moderne et Prestige, avec ton logo, à petit prix</h2>
+            <p className="mt-3 text-neutral-300">Tu peux déjà les voir en aperçu dans l&apos;éditeur. Le reste de l&apos;app reste gratuit et open source.</p>
+          </div>
+          <div className="relative flex flex-wrap gap-3">
+            <BoutonCreer>Commencer gratuitement</BoutonCreer>
+            <a href={DEPOT} className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium hover:bg-white/10">Voir le code</a>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-24 pb-20">
+        <div className="mx-auto max-w-3xl px-4">
+          <h2 className="font-display text-center text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Questions fréquentes</h2>
+          <div className="mt-10 space-y-3">
+            {faq.map((f) => (
+              <details key={f.q} className="group rounded-2xl border border-neutral-200 px-5 py-4 open:bg-neutral-50">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-neutral-900">
+                  {f.q}
+                  <span className="text-[var(--b-primaire)] transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-500">{f.r}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-neutral-100 py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm text-neutral-400">
+          <span>Bulletin de Paie · open source, licence MIT</span>
+          <span>Barèmes 2026 issus de sources secondaires, à vérifier avant usage officiel.</span>
+          <a href={DEPOT} className="hover:text-neutral-700">GitHub</a>
+        </div>
       </footer>
     </div>
   );

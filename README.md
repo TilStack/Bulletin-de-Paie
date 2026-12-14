@@ -23,6 +23,7 @@ npm test        # tests du moteur de calcul
 
 ## Organisation
 
+- `src/app/page.tsx` : page d'accueil ; `src/app/creer/page.tsx` : éditeur.
 - `src/lib/paie/` : moteur de calcul en TypeScript pur, sans dépendance au framework.
   - `baremes/2026.ts` : taux, plafonds et grilles de l'année. Une nouvelle loi de finances = un nouveau fichier.
   - `calcul.ts` : `calculerBulletin()` renvoie brut, retenues, charges patronales, net et cumuls.
