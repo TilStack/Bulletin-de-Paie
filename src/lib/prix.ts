@@ -1,5 +1,5 @@
 /** Prix d'un bulletin premium en dollars US (modifiable au déploiement). */
-export const PRIX_PREMIUM = Math.max(0.5, Number(process.env.NEXT_PUBLIC_PRIX_PREMIUM) || 1);
+export const PRIX_PREMIUM = Math.max(0.5, Number(process.env.NEXT_PUBLIC_PRIX_PREMIUM) || 2);
 export const DEVISE = "USD";
 
 /** Si Notch Pay renvoie le montant converti en FCFA, on exige au moins ce taux (prudent, sous le cours réel). */

@@ -27,14 +27,14 @@ describe("API paiement Notch Pay", () => {
     expect(rep.status).toBe(200);
     expect((await rep.json()).url).toBe("https://pay.notchpay.co/abc");
     const corps = JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
-    expect(corps).toMatchObject({ amount: 3, currency: "USD", phone: "+237677000000", callback: "https://x.test/creer" });
+    expect(corps).toMatchObject({ amount: 6, currency: "USD", phone: "+237677000000", callback: "https://x.test/creer" });
   });
 
   it("ne donne un jeton que pour un paiement complet au bon montant", async () => {
     const ref = "bp-2-abc123-def456";
     const tx = (t: object) => vi.stubGlobal("fetch", vi.fn(async () => Response.json({ transaction: { reference: ref, currency: "USD", ...t } })));
 
-    tx({ status: "pending", amount: 2 });
+    tx({ status: "pending", amount: 4 });
     expect((await verifier(req("https://x.test/v", { reference: ref }))).status).toBe(402);
 
     tx({ status: "complete", amount: 1 });
@@ -43,10 +43,10 @@ describe("API paiement Notch Pay", () => {
     tx({ status: "complete", amount: 900, currency: "XAF" });
     expect((await verifier(req("https://x.test/v", { reference: ref }))).status).toBe(402);
 
-    tx({ status: "complete", amount: 1200, currency: "XAF" });
+    tx({ status: "complete", amount: 2400, currency: "XAF" });
     expect((await verifier(req("https://x.test/v", { reference: ref }))).status).toBe(200);
 
-    tx({ status: "complete", amount: 2 });
+    tx({ status: "complete", amount: 4 });
     const rep = await verifier(req("https://x.test/v", { reference: ref }));
     const d = await rep.json();
     expect(rep.status).toBe(200);

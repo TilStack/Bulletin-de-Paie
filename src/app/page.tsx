@@ -4,6 +4,7 @@ import { palettes, variablesTheme } from "@/lib/theme";
 import { fcfa } from "@/lib/format";
 import { resultatExemple, salarieExemple } from "@/lib/exemple";
 import { Logo } from "@/components/Logo";
+import { Mascotte } from "@/components/Mascotte";
 import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
 
@@ -91,6 +92,7 @@ export default function Accueil() {
             <Logo />
           </Link>
           <div className="hidden items-center gap-1 text-sm text-neutral-600 md:flex">
+            <Link href="/demo" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Démo</Link>
             <a href="#fonctionnalites" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Fonctionnalités</a>
             <a href="#modeles" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Modèles</a>
             <a href="#etapes" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Comment ça marche</a>
@@ -107,6 +109,7 @@ export default function Accueil() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--b-teinte),transparent)]" />
+        <div aria-hidden className="quadrillage pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]" />
         <div className="mx-auto max-w-4xl px-4 pb-10 pt-16 text-center sm:pt-20">
           <p className="entree inline-flex items-center gap-2 rounded-full border border-[var(--b-ligne)] bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--b-primaire)]" style={{ "--d": "0.05s" } as React.CSSProperties}><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--b-accent)]" />Paie · Cameroun · Barèmes 2026</p>
           <h1 style={{ "--d": "0.12s" } as React.CSSProperties} className="entree font-display mt-5 text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-950 sm:text-[64px]">
@@ -117,7 +120,7 @@ export default function Accueil() {
           </p>
           <div style={{ "--d": "0.28s" } as React.CSSProperties} className="entree mt-8 flex flex-wrap items-center justify-center gap-3">
             <BoutonCreer />
-            <a href="#modeles" className="rounded-full border border-neutral-200 px-6 py-3 text-[15px] font-medium text-neutral-800 hover:border-neutral-400">Voir les modèles</a>
+            <Link href="/demo" className="inline-flex items-center gap-2 rounded-full border border-neutral-200 px-6 py-3 text-[15px] font-medium text-neutral-800 hover:border-neutral-400"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[var(--b-primaire)]" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>Voir la démo</Link>
           </div>
           <div style={{ "--d": "0.34s" } as React.CSSProperties} className="entree mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-neutral-500">
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />4 modèles gratuits, sans inscription</span>
@@ -138,11 +141,39 @@ export default function Accueil() {
             <div className="flotte relative z-10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]">
               <Miniature modele="classique" theme={violet} largeur={330} />
             </div>
+            <div className="absolute bottom-0 left-4 z-20 hidden lg:block">
+              <Mascotte pose="salut" prioritaire className="h-44 w-44 drop-shadow-xl" />
+            </div>
             <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm shadow-lg backdrop-blur">
               Brut 420 000 FCFA → <span className="font-semibold text-neutral-950">net {fcfa(resultatExemple.netAPayer)} FCFA</span>
             </div>
           </div>
           <p className="mt-4 text-center text-xs text-neutral-400">CNPS · IRPP · CAC · CFC · RAV · TDL calculés automatiquement</p>
+        </div>
+      </section>
+
+      {/* Démo vidéo (page à part) */}
+      <section id="demo" className="scroll-mt-24 py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[1fr_1.25fr]">
+          <div className="revele">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Démo vidéo</span>
+            <h2 className="font-display mt-4 text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Regarde comment faire en 38 secondes</h2>
+            <p className="mt-3 text-neutral-500">Une courte vidéo pas à pas : entreprise, salarié, salaire, modèle, couleurs, PDF. Tu sauras exactement quoi faire.</p>
+            <Link href="/demo" className="mt-6 inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              Voir la démo
+            </Link>
+          </div>
+          <Link href="/demo" className="revele group relative block overflow-hidden rounded-3xl border border-neutral-200 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.5)]" aria-label="Voir la démo vidéo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/demo/affiche.jpg" alt="Aperçu de la démo vidéo" width={1280} height={720} className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+            <span className="absolute inset-0 grid place-items-center bg-neutral-950/10 transition group-hover:bg-neutral-950/20">
+              <span className="grid h-20 w-20 place-items-center rounded-full bg-[var(--b-primaire)] text-[var(--b-sur-primaire)] shadow-2xl ring-8 ring-white/40 transition group-hover:scale-110">
+                <svg viewBox="0 0 24 24" className="ml-1 h-8 w-8" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              </span>
+            </span>
+            <span className="absolute -bottom-2 -right-2 hidden sm:block"><Mascotte pose="calcul" className="h-32 w-32 drop-shadow-xl" /></span>
+          </Link>
         </div>
       </section>
 
@@ -234,6 +265,9 @@ export default function Accueil() {
               ))}
               <div className="mt-4 rounded-full bg-[var(--b-primaire)] py-2 text-center text-sm font-semibold text-[var(--b-sur-primaire)]">Calculer</div>
             </div>
+            <div className="absolute -bottom-16 -left-10 z-20 hidden lg:block">
+              <Mascotte pose="bravo" className="h-28 w-28 drop-shadow-xl" />
+            </div>
             <div className="genere absolute right-0 top-0 rotate-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.4)]">
               <Miniature modele="classique" theme={violet} largeur={290} />
             </div>
@@ -266,6 +300,7 @@ export default function Accueil() {
             </div>
             <div className="revele relative flex flex-col overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white">
               <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[var(--b-primaire)] opacity-50 blur-3xl" />
+              <Mascotte pose="premium" className="absolute right-6 top-[4.5rem] hidden h-24 w-24 sm:block" />
               <div className="relative flex items-center justify-between">
                 <p className="font-semibold">Premium</p>
                 <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Mobile Money</span>
@@ -305,6 +340,7 @@ export default function Accueil() {
       <section className="px-4 pb-20">
         <div className="revele relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[var(--b-primaire)] px-8 py-14 text-center text-[var(--b-sur-primaire)]">
           <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[70%] -translate-x-1/2 rounded-full bg-white opacity-15 blur-3xl" />
+          <span className="relative mx-auto -mt-4 mb-3 grid h-40 w-40 place-items-center rounded-full bg-white/95 shadow-xl"><Mascotte className="h-32 w-32" /></span>
           <h2 className="font-display relative text-4xl font-semibold tracking-[-0.02em]">Ton prochain bulletin est à deux minutes</h2>
           <p className="relative mx-auto mt-3 max-w-xl opacity-80">Aucune inscription. Tes données restent sur ton appareil.</p>
           <Link href="/creer" className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-7 py-3.5 font-semibold text-[var(--b-sur-accent)] transition hover:-translate-y-0.5">

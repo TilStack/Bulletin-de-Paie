@@ -3,12 +3,14 @@
 import { modeleParId, type IdModele } from "@/components/modeles";
 import { employeurExemple, periodeExemple, resultatExemple, salarieExemple } from "@/lib/exemple";
 import type { Theme } from "@/lib/theme";
+import type { Salarie } from "@/lib/etat";
+import type { ResultatCalcul } from "@/lib/paie";
 
 const LARGEUR_A4 = 794;
 const HAUTEUR_A4 = 1123;
 
 /** Vrai modèle de bulletin, réduit et non interactif, pour les vitrines. */
-export function Miniature({ modele, theme, largeur = 260, className = "" }: { modele: IdModele; theme: Theme; largeur?: number; className?: string }) {
+export function Miniature({ modele, theme, largeur = 260, className = "", salarie = salarieExemple, resultat = resultatExemple }: { modele: IdModele; theme: Theme; largeur?: number; className?: string; salarie?: Salarie; resultat?: ResultatCalcul }) {
   const Modele = modeleParId(modele).composant;
   const echelle = largeur / LARGEUR_A4;
   return (
@@ -24,8 +26,8 @@ export function Miniature({ modele, theme, largeur = 260, className = "" }: { mo
           simulation={false}
           employeur={employeurExemple}
           periode={periodeExemple}
-          salarie={salarieExemple}
-          resultat={resultatExemple}
+          salarie={salarie}
+          resultat={resultat}
         />
       </div>
     </div>
