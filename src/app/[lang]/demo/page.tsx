@@ -5,6 +5,7 @@ import { Mascotte } from "@/components/Mascotte";
 import { palettes, variablesTheme } from "@/lib/theme";
 import { LecteurDemo } from "./LecteurDemo";
 import { Reglages } from "@/components/Reglages";
+import { LiensLegaux } from "@/components/LiensLegaux";
 import { chemin, dictionnaire, estLangue, type Langue } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/demo">): Promise<Metadata> {
@@ -69,6 +70,9 @@ export default async function Demo({ params }: PageProps<"/[lang]/demo">) {
           </div>
         </section>
       </main>
+      <footer className="border-t border-neutral-100 py-6">
+        <LiensLegaux className="mx-auto max-w-6xl justify-center px-4 text-xs text-neutral-400" />
+      </footer>
     </div>
   );
 }

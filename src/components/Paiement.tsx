@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import { Mascotte } from "@/components/Mascotte";
+import Link from "next/link";
+import { chemin } from "@/lib/i18n";
 import { useLangue } from "./Langue";
 
 interface Props {
@@ -13,7 +15,7 @@ interface Props {
 
 /** Fenêtre d'achat de crédits premium : Mobile Money (MTN, Orange) ou carte via Notch Pay. */
 export function Paiement({ nomModele, suggestion, onFermer }: Props) {
-  const { t } = useLangue();
+  const { langue, t } = useLangue();
   const p = t.paiement;
   const [quantite, setQuantite] = useState(Math.min(Math.max(suggestion, 1), 50));
   const [contact, setContact] = useState("");
@@ -69,7 +71,10 @@ export function Paiement({ nomModele, suggestion, onFermer }: Props) {
         <button type="button" disabled={envoi || contact.trim().length < 6} onClick={() => void payer()} className="mt-5 w-full rounded-full bg-[var(--b-primaire)] py-3 font-semibold text-[var(--b-sur-primaire)] shadow-[0_8px_24px_-8px_var(--b-primaire)] transition hover:opacity-95 disabled:opacity-50">
           {envoi ? p.redirection : p.payer(prix(PRIX_PREMIUM * quantite))}
         </button>
-        <p className="mt-3 text-center text-[11px] text-neutral-400">{p.gratuits}</p>
+        <p className="mt-3 text-center text-[11px] text-neutral-400">
+          {t.legal.accepter}{" "}
+          <Link href={chemin(langue, "/cgv")} target="_blank" className="underline hover:text-neutral-700">{t.legal.cgv}</Link>. {p.gratuits}
+        </p>
       </div>
     </div>
   );

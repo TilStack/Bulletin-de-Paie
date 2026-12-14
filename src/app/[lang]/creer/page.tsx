@@ -20,6 +20,7 @@ import { themeValide, variablesTheme } from "@/lib/theme";
 import { useLangue } from "@/components/Langue";
 import { Reglages } from "@/components/Reglages";
 import { AjusteLargeur } from "@/components/AjusteLargeur";
+import { LiensLegaux } from "@/components/LiensLegaux";
 import { chemin, localeDe } from "@/lib/i18n";
 
 
@@ -403,6 +404,7 @@ export default function Page() {
 
       <footer className="no-print border-t border-neutral-100 px-4 py-6 pb-24 text-center text-xs text-neutral-400 lg:pb-6">
         {e_.pied}
+        <LiensLegaux className="mt-2 justify-center" />
       </footer>
 
       {/* Petits écrans : passer d'un geste de la saisie à l'aperçu */}

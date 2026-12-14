@@ -267,6 +267,12 @@ export const fr = {
       { titre: "À toi de jouer !", detail: "" },
     ],
   },
+  legal: {
+    autres: "Pages légales",
+    miseAJour: (date: string) => `Mis à jour le ${date}`,
+    accepter: "En payant, tu acceptes les",
+    cgv: "conditions de vente",
+  },
   introuvable: {
     titre: "Oups, cette page n'existe pas",
     texte: "Bulli a cherché partout, sans la trouver. Le lien est peut-être ancien ou mal recopié.",

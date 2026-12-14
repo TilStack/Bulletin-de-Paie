@@ -9,6 +9,7 @@ import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
 import { Reglages } from "@/components/Reglages";
 import { MenuMobile } from "@/components/MenuMobile";
+import { LiensLegaux } from "@/components/LiensLegaux";
 import { chemin, dictionnaire, estLangue, type Langue } from "@/lib/i18n";
 
 const DEPOT = "https://github.com/TilStack/Bulletin-de-Paie";
@@ -366,6 +367,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
           <span>{a.piedAvertissement}</span>
           <a href={DEPOT} className="hover:text-neutral-700">GitHub</a>
         </div>
+        <LiensLegaux className="mx-auto mt-4 max-w-6xl px-4 text-xs text-neutral-400" />
       </footer>
     </div>
   );

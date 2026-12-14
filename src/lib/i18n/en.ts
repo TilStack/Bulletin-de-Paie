@@ -267,6 +267,12 @@ export const en: Dictionnaire = {
       { titre: "Your turn!", detail: "" },
     ],
   },
+  legal: {
+    autres: "Legal pages",
+    miseAJour: (date: string) => `Updated on ${date}`,
+    accepter: "By paying, you accept the",
+    cgv: "terms of sale",
+  },
   introuvable: {
     titre: "Oops, this page doesn't exist",
     texte: "Bulli looked everywhere but couldn't find it. The link may be old or mistyped.",
