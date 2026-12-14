@@ -4,7 +4,6 @@ import { palettes, variablesTheme } from "@/lib/theme";
 import { fcfa } from "@/lib/format";
 import { resultatExemple, salarieExemple } from "@/lib/exemple";
 import { Logo } from "@/components/Logo";
-import { Demo } from "@/components/Demo";
 import { Mascotte } from "@/components/Mascotte";
 import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
@@ -93,7 +92,7 @@ export default function Accueil() {
             <Logo />
           </Link>
           <div className="hidden items-center gap-1 text-sm text-neutral-600 md:flex">
-            <a href="#demo" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Démo</a>
+            <Link href="/demo" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Démo</Link>
             <a href="#fonctionnalites" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Fonctionnalités</a>
             <a href="#modeles" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Modèles</a>
             <a href="#etapes" className="rounded-full px-3.5 py-2 hover:text-neutral-900">Comment ça marche</a>
@@ -121,7 +120,7 @@ export default function Accueil() {
           </p>
           <div style={{ "--d": "0.28s" } as React.CSSProperties} className="entree mt-8 flex flex-wrap items-center justify-center gap-3">
             <BoutonCreer />
-            <a href="#modeles" className="rounded-full border border-neutral-200 px-6 py-3 text-[15px] font-medium text-neutral-800 hover:border-neutral-400">Voir les modèles</a>
+            <Link href="/demo" className="inline-flex items-center gap-2 rounded-full border border-neutral-200 px-6 py-3 text-[15px] font-medium text-neutral-800 hover:border-neutral-400"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[var(--b-primaire)]" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>Voir la démo</Link>
           </div>
           <div style={{ "--d": "0.34s" } as React.CSSProperties} className="entree mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-neutral-500">
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />4 modèles gratuits, sans inscription</span>
@@ -150,15 +149,28 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* Démo interactive */}
-      <section id="demo" className="scroll-mt-24 overflow-hidden py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <div className="revele mx-auto mb-12 max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Démo en direct</span>
-            <h2 className="font-display mt-4 text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Bouge les curseurs, le bulletin se recalcule</h2>
-            <p className="mt-3 text-neutral-500">C&apos;est le vrai moteur de calcul 2026 : CNPS, IRPP, CAC, CFC, RAV et TDL, à chaque mouvement.</p>
+      {/* Démo vidéo (page à part) */}
+      <section id="demo" className="scroll-mt-24 py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[1fr_1.25fr]">
+          <div className="revele">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Démo vidéo</span>
+            <h2 className="font-display mt-4 text-4xl font-semibold tracking-[-0.02em] text-neutral-950">Regarde comment faire en 38 secondes</h2>
+            <p className="mt-3 text-neutral-500">Une courte vidéo pas à pas : entreprise, salarié, salaire, modèle, couleurs, PDF. Tu sauras exactement quoi faire.</p>
+            <Link href="/demo" className="mt-6 inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              Voir la démo
+            </Link>
           </div>
-          <Demo />
+          <Link href="/demo" className="revele group relative block overflow-hidden rounded-3xl border border-neutral-200 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.5)]" aria-label="Voir la démo vidéo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/demo/affiche.jpg" alt="Aperçu de la démo vidéo" width={1280} height={720} className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+            <span className="absolute inset-0 grid place-items-center bg-neutral-950/10 transition group-hover:bg-neutral-950/20">
+              <span className="grid h-20 w-20 place-items-center rounded-full bg-[var(--b-primaire)] text-[var(--b-sur-primaire)] shadow-2xl ring-8 ring-white/40 transition group-hover:scale-110">
+                <svg viewBox="0 0 24 24" className="ml-1 h-8 w-8" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              </span>
+            </span>
+            <span className="absolute -bottom-2 -right-2 hidden sm:block"><Mascotte className="h-28 w-28 drop-shadow-xl" /></span>
+          </Link>
         </div>
       </section>
 

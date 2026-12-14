@@ -430,36 +430,6 @@ body {
   }
 }
 
-/* Curseurs de la démo aux couleurs de la palette. */
-.curseur-demo {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--b-primaire) var(--rempli), #e5e5e5 var(--rempli));
-  cursor: pointer;
-}
-.curseur-demo::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  height: 22px;
-  width: 22px;
-  border-radius: 999px;
-  background: #fff;
-  border: 3px solid var(--b-primaire);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s;
-}
-.curseur-demo::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-}
-.curseur-demo::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
-  border-radius: 999px;
-  background: #fff;
-  border: 3px solid var(--b-primaire);
-}
-
 /* Fond quadrillé discret du hero. */
 .quadrillage {
   background-image: linear-gradient(to right, rgba(91, 33, 182, 0.06) 1px, transparent 1px),
