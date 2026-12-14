@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { Reglages } from "@/components/Reglages";
 import { chemin, dictionnaire, estLangue, localeDe, type Langue } from "@/lib/i18n";
 import { PAGES_LEGALES, documentsLegaux, type IdLegal } from "@/lib/i18n/legal";
-import { PRIX_PREMIUM, prix } from "@/lib/prix";
+import { PRIX_MODELE, prix } from "@/lib/prix";
 import { MISE_A_JOUR_LEGALE } from "@/lib/site";
 import { palettes, variablesTheme } from "@/lib/theme";
 
@@ -12,7 +12,7 @@ const langueDe = (lang: string): Langue => (estLangue(lang) ? lang : "fr");
 
 export async function metadataLegale(params: Promise<{ lang: string }>, id: IdLegal): Promise<Metadata> {
   const langue = langueDe((await params).lang);
-  const doc = documentsLegaux(langue, prix(PRIX_PREMIUM))[id];
+  const doc = documentsLegaux(langue, prix(PRIX_MODELE))[id];
   return { title: `${doc.titre} · Bulletin de Paie`, description: doc.intro };
 }
 
@@ -20,7 +20,7 @@ export async function metadataLegale(params: Promise<{ lang: string }>, id: IdLe
 export async function PageLegale({ params, id }: { params: Promise<{ lang: string }>; id: IdLegal }) {
   const langue = langueDe((await params).lang);
   const t = dictionnaire(langue);
-  const docs = documentsLegaux(langue, prix(PRIX_PREMIUM));
+  const docs = documentsLegaux(langue, prix(PRIX_MODELE));
   const doc = docs[id];
   const maj = new Date(MISE_A_JOUR_LEGALE).toLocaleDateString(localeDe(langue), { day: "numeric", month: "long", year: "numeric" });
 

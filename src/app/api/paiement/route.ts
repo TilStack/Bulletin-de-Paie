@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { QUANTITE_MAX, nouvelleReference } from "@/lib/jeton";
-import { DEVISE, PRIX_PREMIUM } from "@/lib/prix";
+import { estModelePremium, nouvelleReference } from "@/lib/licence";
+import { DEVISE, PRIX_MODELE } from "@/lib/prix";
 
 /**
- * Crée un paiement Notch Pay (Mobile Money MTN / Orange, carte) et renvoie l'URL de la page de paiement.
- * Variables d'environnement : NOTCHPAY_PUBLIC_KEY (obligatoire).
+ * Crée un paiement Notch Pay (Mobile Money MTN / Orange, carte) pour débloquer un modèle premium,
+ * et renvoie l'URL de la page de paiement. Variables d'environnement : NOTCHPAY_PUBLIC_KEY, PREMIUM_SECRET.
  */
 export async function POST(req: Request) {
   const cle = process.env.NOTCHPAY_PUBLIC_KEY;
@@ -12,27 +12,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ erreur: "Le paiement n'est pas encore configuré sur ce site." }, { status: 503 });
   }
 
-  const corps = (await req.json().catch(() => ({}))) as { quantite?: unknown; telephone?: unknown; email?: unknown };
-  const quantite = Number(corps.quantite);
-  if (!Number.isInteger(quantite) || quantite < 1 || quantite > QUANTITE_MAX) {
-    return NextResponse.json({ erreur: `Nombre de bulletins invalide (1 à ${QUANTITE_MAX}).` }, { status: 400 });
-  }
+  const corps = (await req.json().catch(() => ({}))) as { modele?: unknown; nom?: unknown; telephone?: unknown; email?: unknown };
+  if (!estModelePremium(corps.modele)) return NextResponse.json({ erreur: "Modèle inconnu." }, { status: 400 });
+  const modele = corps.modele;
   const telephone = typeof corps.telephone === "string" ? corps.telephone.replace(/[^\d+]/g, "") : "";
   const email = typeof corps.email === "string" ? corps.email.trim() : "";
   if (!/^\+?\d{8,15}$/.test(telephone) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ erreur: "Indique un numéro de téléphone ou un e-mail valide." }, { status: 400 });
   }
+  const nom = typeof corps.nom === "string" ? corps.nom.slice(0, 40) : modele;
 
-  const reference = nouvelleReference(quantite);
+  const reference = nouvelleReference(modele);
   const origine = new URL(req.url).origin;
   const rep = await fetch("https://api.notchpay.co/payments", {
     method: "POST",
     headers: { Authorization: cle, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      amount: Math.round(PRIX_PREMIUM * quantite * 100) / 100,
+      amount: PRIX_MODELE,
       currency: DEVISE,
       reference,
-      description: `${quantite} bulletin${quantite > 1 ? "s" : ""} de paie premium`,
+      description: `Modèle de bulletin « ${nom} » (licence à vie)`,
       callback: `${origine}/creer`,
       ...(telephone ? { phone: telephone } : {}),
       ...(email ? { email } : {}),

@@ -10,12 +10,12 @@ import { Editeur } from "@/components/Editeur";
 import { calculerPour } from "@/lib/bulletin";
 import { CLE_STOCKAGE, estEtatValide, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
 import { fcfa, libelleMois } from "@/lib/format";
-import { PRIX_PREMIUM, prix } from "@/lib/prix";
+import { PRIX_MODELE, prix } from "@/lib/prix";
 import { Palettes } from "@/components/Palettes";
 import { Paiement } from "@/components/Paiement";
 import { LogoMarque } from "@/components/Logo";
 import { Mascotte } from "@/components/Mascotte";
-import { CLE_CREDITS, ajouterAchat, consommer, creditsRestants, lireAchats, type Achat } from "@/lib/credits";
+import { CLE_LICENCES, ajouterLicence, estModelePremium, licencePour, lireLicences, type Licence } from "@/lib/licence";
 import { themeValide, variablesTheme } from "@/lib/theme";
 import { useLangue } from "@/components/Langue";
 import { Reglages } from "@/components/Reglages";
@@ -33,7 +33,8 @@ export default function Page() {
   const apercu = useRef<HTMLDivElement>(null);
   const lot = useRef<HTMLDivElement>(null);
   const [export_, setExport] = useState<"aucun" | "un" | "tous">("aucun");
-  const [achats, setAchatsBrut] = useState<Achat[]>([]);
+  const [licences, setLicencesBrut] = useState<Licence[]>([]);
+  const [copie, setCopie] = useState(false);
   const [paiementOuvert, setPaiementOuvert] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -54,26 +55,27 @@ export default function Page() {
   }, [menuOuvert]);
   const [annonce, setAnnonce] = useState<{ ok: boolean; texte: string } | null>(null);
 
-  const setAchats = (a: Achat[]) => {
-    setAchatsBrut(a);
-    localStorage.setItem(CLE_CREDITS, JSON.stringify(a));
+  const ajouter = (l: Licence) => {
+    const liste = ajouterLicence(lireLicences(), l);
+    setLicencesBrut(liste);
+    localStorage.setItem(CLE_LICENCES, JSON.stringify(liste));
   };
 
-  // Retour de la page de paiement : ?reference=… → vérification serveur → crédits.
+  // Retour de la page de paiement : ?reference=… → vérification serveur → code de licence.
   useEffect(() => {
-    setAchatsBrut(lireAchats()); // eslint-disable-line react-hooks/set-state-in-effect
+    setLicencesBrut(lireLicences()); // eslint-disable-line react-hooks/set-state-in-effect
     const reference = new URLSearchParams(window.location.search).get("reference");
     if (!reference) return;
     window.history.replaceState(null, "", window.location.pathname);
     void (async () => {
       try {
         const rep = await fetch("/api/paiement/verifier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference }) });
-        const d = (await rep.json()) as { jeton?: string; quantite?: number; erreur?: string };
-        if (!rep.ok || !d.jeton || !d.quantite) throw new Error(d.erreur ?? e_.paiementNonConfirme);
-        const a = ajouterAchat(lireAchats(), { reference, jeton: d.jeton, quantite: d.quantite });
-        setAchatsBrut(a);
-        localStorage.setItem(CLE_CREDITS, JSON.stringify(a));
-        setAnnonce({ ok: true, texte: e_.paiementConfirme(d.quantite) });
+        const d = (await rep.json()) as { modele?: unknown; code?: string; erreur?: string };
+        if (!rep.ok || !estModelePremium(d.modele) || !d.code) throw new Error(d.erreur ?? e_.paiementNonConfirme);
+        const modele = d.modele;
+        ajouter({ modele, code: d.code });
+        setEtat((e) => (e ? { ...e, modele } : e));
+        setAnnonce({ ok: true, texte: e_.paiementConfirme(t.modeles[modele].nom) });
       } catch (e) {
         setAnnonce({ ok: false, texte: e instanceof Error ? e.message : e_.paiementNonConfirme });
       }
@@ -113,22 +115,20 @@ export default function Page() {
   if (!etat) return <main className="grid min-h-screen place-items-center text-neutral-500">{e_.chargement}</main>;
 
   const maj = (f: (e: EtatApp) => EtatApp) => setEtat((e) => (e ? f(e) : e));
-  const payant = modeleParId(etat.modele).premium && !premiumDebloque();
-  const credits = creditsRestants(achats);
-  const besoin = (mode: "un" | "tous") => (payant ? (mode === "un" ? 1 : etat.salaries.length) : 0);
-  /** Demande l'accord puis réserve les crédits nécessaires ; false si l'export doit être annulé. */
-  const prendreCredits = (mode: "un" | "tous"): boolean => {
-    const n = besoin(mode);
-    if (n === 0) return true;
-    if (credits < n) {
-      setPaiementOuvert(true);
-      return false;
-    }
-    if (!window.confirm(e_.confirmerCredits(n, credits))) return false;
-    const reste = consommer(achats, n);
-    if (!reste) return false;
-    setAchats(reste);
-    return true;
+  const licence = licencePour(licences, etat.modele);
+  const payant = modeleParId(etat.modele).premium && !premiumDebloque() && !licence;
+  const copierCode = () => {
+    if (!licence) return;
+    void navigator.clipboard?.writeText(licence.code).then(() => {
+      setCopie(true);
+      setTimeout(() => setCopie(false), 1800);
+    });
+  };
+  /** Un modèle premium non acheté reste en aperçu : impression et export ouvrent l'achat. */
+  const autorise = (): boolean => {
+    if (!payant) return true;
+    setPaiementOuvert(true);
+    return false;
   };
   const salarie = etat.salaries.find((s) => s.id === etat.selection) ?? etat.salaries[0];
   const resultat = resultats.get(salarie.id)!;
@@ -136,7 +136,7 @@ export default function Page() {
   const cleApercu = JSON.stringify([etat.employeur, etat.periode, salarie, etat.modele, etat.simulation, etat.logo]);
 
   const imprimer = (mode: "un" | "tous") => {
-    if (!prendreCredits(mode)) return;
+    if (!autorise()) return;
     setImpression(mode);
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
@@ -145,7 +145,7 @@ export default function Page() {
     `${etat.simulation ? "simulation" : "bulletin"}-${etat.periode.mois}-${s.nom.trim().replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() || "salarie"}.pdf`;
 
   const telecharger = async (mode: "un" | "tous") => {
-    if (export_ !== "aucun" || !prendreCredits(mode)) return;
+    if (export_ !== "aucun" || !autorise()) return;
     setExport(mode);
     try {
       if (mode === "tous") await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -366,18 +366,41 @@ export default function Page() {
           {payant && (
             <div className="no-print mb-4 flex flex-wrap items-center gap-3 rounded-2xl surface-sombre px-4 py-3 text-sm text-white">
               <span className="rounded-full bg-[var(--b-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">{t.commun.premium}</span>
-              <span className="flex-1">
-                {credits > 0
-                  ? e_.creditsDispo(credits)
-                  : e_.modeleEnApercu(nomModele, prix(PRIX_PREMIUM))}
-              </span>
-              <button className="rounded-full bg-[var(--b-accent)] px-3 py-1 text-xs font-semibold text-[var(--b-sur-accent)] hover:opacity-90" onClick={() => setPaiementOuvert(true)}>
-                {credits > 0 ? e_.acheterPlus : e_.debloquer}
-              </button>
-              {credits === 0 && <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => maj((e) => ({ ...e, modele: "classique" }))}>{e_.revenirGratuit}</button>}
+              <span className="flex-1">{e_.modeleEnApercu(nomModele, prix(PRIX_MODELE))}</span>
+              <button className="rounded-full bg-[var(--b-accent)] px-3 py-1 text-xs font-semibold text-[var(--b-sur-accent)] hover:opacity-90" onClick={() => setPaiementOuvert(true)}>{e_.debloquer}</button>
+              <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => setPaiementOuvert(true)}>{e_.jaiUnCode}</button>
+              <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => maj((e) => ({ ...e, modele: "classique" }))}>{e_.revenirGratuit}</button>
             </div>
           )}
-          {paiementOuvert && <Paiement nomModele={nomModele} suggestion={etat.salaries.length} onFermer={() => setPaiementOuvert(false)} />}
+          {licence && (
+            <div className="no-print mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
+              <span>{e_.modeleDebloque(nomModele)}</span>
+              <button
+                type="button"
+                title={e_.copier}
+                onClick={copierCode}
+                className="select-all rounded-lg border border-emerald-300 bg-white px-3 py-1 font-mono text-base font-semibold tracking-wider text-emerald-950 transition hover:border-emerald-500"
+              >
+                {licence.code}
+              </button>
+              <button type="button" onClick={copierCode} className="ml-auto rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800">
+                {copie ? `✓ ${e_.codeCopie}` : e_.copier}
+              </button>
+            </div>
+          )}
+          {paiementOuvert && estModelePremium(etat.modele) && (
+            <Paiement
+              modele={etat.modele}
+              nomModele={nomModele}
+              onFermer={() => setPaiementOuvert(false)}
+              onLicence={(l) => {
+                ajouter(l);
+                maj((e) => ({ ...e, modele: l.modele }));
+                setPaiementOuvert(false);
+                setAnnonce({ ok: true, texte: t.paiement.restaure(t.modeles[l.modele].nom) });
+              }}
+            />
+          )}
           <div className="apercu-cadre rounded-2xl border border-neutral-200 bg-neutral-200/50 p-2 min-[400px]:p-3 sm:rounded-3xl sm:p-6 lg:sticky lg:top-28 lg:p-4 xl:p-6">
             <AjusteLargeur ref={apercu} className={impression === "tous" ? "hidden" : ""}>
               <Modele key={cleApercu} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
