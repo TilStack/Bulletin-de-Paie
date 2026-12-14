@@ -239,7 +239,7 @@ export const fr = {
     debloquer: (nom: string) => `Débloquer ${nom}`,
     explication: (prix: string) => `${prix}, payé une fois. Bulletins illimités avec ce modèle, sur tous tes appareils grâce au code de licence.`,
     restaurerTitre: "Déjà acheté ?",
-    restaurerAide: "Colle ton code de licence ou la référence du paiement (bp-…) de ton reçu Notch Pay.",
+    restaurerAide: "Saisis ton code de licence (ex. PRE-7K3F-9QXM-2B8D) ou la référence du paiement (bp-…) de ton reçu Notch Pay.",
     restaurerChamp: "Code de licence",
     restaurer: "Valider",
     restaure: (nom: string) => `Licence valide : le modèle ${nom} est débloqué.`,

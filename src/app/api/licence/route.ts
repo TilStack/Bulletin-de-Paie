@@ -13,13 +13,13 @@ export async function POST(req: Request) {
   const saisi = typeof code === "string" ? code.trim() : "";
   if (!saisi || saisi.length > 120) return NextResponse.json({ erreur: "Code de licence invalide." }, { status: 400 });
 
-  if (saisi.includes(".")) {
+  if (!/^bp-/i.test(saisi)) {
     const l = lireLicence(saisi, secret);
-    return l ? NextResponse.json({ modele: l.modele, code: saisi }) : NextResponse.json({ erreur: "Code de licence invalide." }, { status: 400 });
+    return l ? NextResponse.json(l) : NextResponse.json({ erreur: "Code de licence invalide." }, { status: 400 });
   }
   const cle = process.env.NOTCHPAY_PUBLIC_KEY;
   if (!cle) return NextResponse.json({ erreur: "Le paiement n'est pas encore configuré sur ce site." }, { status: 503 });
-  const v = await verifierPaiement(saisi, cle);
+  const v = await verifierPaiement(saisi.toLowerCase(), cle);
   if (!v.ok) return NextResponse.json({ erreur: v.statut === 400 ? "Code de licence invalide." : v.erreur }, { status: v.statut });
-  return NextResponse.json({ modele: v.modele, code: signerLicence(saisi, secret) });
+  return NextResponse.json({ modele: v.modele, code: signerLicence(saisi.toLowerCase(), secret) });
 }

@@ -14,7 +14,7 @@ En ligne : **https://bp.tilstack.me**
 - Interface en français (`/`) et en anglais (`/en`), thème clair ou sombre. Le bulletin lui-même reste en français et toujours sur fond blanc (écran, PDF, impression).
 - Mode simulation pour estimer un net : filigrane « Simulation · sans valeur » et aucun identifiant officiel. Il ne produit pas de document utilisable comme bulletin de paie.
 
-Les modèles premium sont visibles en aperçu. Chacun s'achète une fois (5 $ par défaut), par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co), puis s'utilise sans limite. Sans base de données : après vérification du paiement, le serveur signe un code de licence (`bp-<modèle>-….<signature>`) gardé dans le navigateur et ressaisissable sur un autre appareil. La référence de paiement du reçu Notch Pay suffit aussi : elle est revérifiée auprès de Notch Pay.
+Les modèles premium sont visibles en aperçu. Chacun s'achète une fois (5 $ par défaut), par Mobile Money (MTN, Orange) ou carte via [Notch Pay](https://notchpay.co), puis s'utilise sans limite. Sans base de données : après vérification du paiement, le serveur signe un code de licence (court, du type `PRE-7K3F-9QXM-2B8D`) gardé dans le navigateur et ressaisissable sur un autre appareil. La référence de paiement du reçu Notch Pay suffit aussi : elle est revérifiée auprès de Notch Pay.
 
 Variables d'environnement (Vercel → Settings → Environment Variables) :
 

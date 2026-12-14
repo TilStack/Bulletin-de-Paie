@@ -59,7 +59,8 @@ describe("Licences de modèles premium", () => {
     tx({ status: "complete", amount: 5 });
     const d = await (await verifier(req("https://x.test/v", { reference: ref }))).json();
     expect(d.modele).toBe("moderne");
-    expect(lireLicence(d.code, "secret")).toEqual({ reference: ref, modele: "moderne" });
+    expect(d.code).toMatch(/^MOD-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    expect(lireLicence(d.code, "secret")).toEqual({ modele: "moderne", code: d.code });
   });
 
   it("restaure une licence depuis le code ou la référence, refuse un code falsifié", async () => {
@@ -67,7 +68,9 @@ describe("Licences de modèles premium", () => {
     const code = signerLicence(ref, "secret");
     expect(await (await restaurer(req("https://x.test/l", { code }))).json()).toEqual({ modele: "elegance", code });
 
-    const faux = code.replace("elegance", "prestige");
+    // saisie tolérante : minuscules, sans tirets, O pour 0
+    expect(await (await restaurer(req("https://x.test/l", { code: ` ${code.toLowerCase().replace(/-/g, "").replace(/0/g, "o")} ` }))).json()).toEqual({ modele: "elegance", code });
+    const faux = code.replace("ELE", "PRE");
     expect((await restaurer(req("https://x.test/l", { code: faux }))).status).toBe(400);
     expect(lireLicence(signerLicence(ref, "autre"), "secret")).toBeNull();
 

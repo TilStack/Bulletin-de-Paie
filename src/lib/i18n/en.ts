@@ -239,7 +239,7 @@ export const en: Dictionnaire = {
     debloquer: (nom: string) => `Unlock ${nom}`,
     explication: (prix: string) => `${prix}, paid once. Unlimited payslips with this template, on all your devices thanks to the licence code.`,
     restaurerTitre: "Already bought?",
-    restaurerAide: "Paste your licence code or the payment reference (bp-…) from your Notch Pay receipt.",
+    restaurerAide: "Enter your licence code (e.g. PRE-7K3F-9QXM-2B8D) or the payment reference (bp-…) from your Notch Pay receipt.",
     restaurerChamp: "Licence code",
     restaurer: "Apply",
     restaure: (nom: string) => `Valid licence: the ${nom} template is unlocked.`,

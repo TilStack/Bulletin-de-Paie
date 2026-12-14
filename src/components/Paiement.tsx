@@ -92,7 +92,7 @@ export function Paiement({ modele, nomModele, onFermer, onLicence }: Props) {
           <p className="text-sm font-medium text-neutral-800">{p.restaurerTitre}</p>
           <p className="mt-0.5 text-xs text-neutral-500">{p.restaurerAide}</p>
           <div className="mt-2 flex gap-2">
-            <input aria-label={p.restaurerChamp} value={code} onChange={(e) => setCode(e.target.value)} placeholder="bp-…" spellCheck={false} autoComplete="off" className="h-10 min-w-0 flex-1 rounded-xl border border-neutral-200 px-3 font-mono text-xs outline-none focus:border-[var(--b-primaire)]" />
+            <input aria-label={p.restaurerChamp} value={code} onChange={(e) => setCode(e.target.value)} placeholder="PRE-XXXX-XXXX-XXXX" spellCheck={false} autoComplete="off" className="h-10 min-w-0 flex-1 rounded-xl border border-neutral-200 px-3 font-mono text-xs outline-none focus:border-[var(--b-primaire)]" />
             <button type="button" disabled={verif || code.trim().length < 8} onClick={() => void restaurer()} className="rounded-full border border-neutral-300 px-4 text-sm font-medium text-neutral-800 transition hover:border-neutral-500 disabled:opacity-50">
               {verif ? "…" : p.restaurer}
             </button>

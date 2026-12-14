@@ -117,6 +117,13 @@ export default function Page() {
   const maj = (f: (e: EtatApp) => EtatApp) => setEtat((e) => (e ? f(e) : e));
   const licence = licencePour(licences, etat.modele);
   const payant = modeleParId(etat.modele).premium && !premiumDebloque() && !licence;
+  const copierCode = () => {
+    if (!licence) return;
+    void navigator.clipboard?.writeText(licence.code).then(() => {
+      setCopie(true);
+      setTimeout(() => setCopie(false), 1800);
+    });
+  };
   /** Un modèle premium non acheté reste en aperçu : impression et export ouvrent l'achat. */
   const autorise = (): boolean => {
     if (!payant) return true;
@@ -366,17 +373,18 @@ export default function Page() {
             </div>
           )}
           {licence && (
-            <div className="no-print mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
+            <div className="no-print mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
               <span>{e_.modeleDebloque(nomModele)}</span>
-              <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-2 py-1 font-mono text-xs text-emerald-950" title={licence.code}>{licence.code}</code>
               <button
-                className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-800"
-                onClick={() => void navigator.clipboard?.writeText(licence.code).then(() => {
-                  setCopie(true);
-                  setTimeout(() => setCopie(false), 1500);
-                })}
+                type="button"
+                title={e_.copier}
+                onClick={copierCode}
+                className="select-all rounded-lg border border-emerald-300 bg-white px-3 py-1 font-mono text-base font-semibold tracking-wider text-emerald-950 transition hover:border-emerald-500"
               >
-                {copie ? e_.codeCopie : e_.copier}
+                {licence.code}
+              </button>
+              <button type="button" onClick={copierCode} className="ml-auto rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800">
+                {copie ? `✓ ${e_.codeCopie}` : e_.copier}
               </button>
             </div>
           )}
