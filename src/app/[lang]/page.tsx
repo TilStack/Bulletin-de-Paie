@@ -5,7 +5,7 @@ import { fcfa } from "@/lib/format";
 import { resultatExemple, salarieExemple } from "@/lib/exemple";
 import { Logo } from "@/components/Logo";
 import { Mascotte } from "@/components/Mascotte";
-import { PRIX_PREMIUM, prix } from "@/lib/prix";
+import { PRIX_MODELE, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
 import { Reglages } from "@/components/Reglages";
 import { MenuMobile } from "@/components/MenuMobile";
@@ -316,7 +316,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
                 <p className="font-semibold">{t.commun.premium}</p>
                 <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Mobile Money</span>
               </div>
-              <p className="font-display relative mt-3 text-5xl font-semibold tracking-tight">{prix(PRIX_PREMIUM)} <span className="text-lg font-normal text-neutral-400">{t.commun.parBulletin}</span></p>
+              <p className="font-display relative mt-3 text-5xl font-semibold tracking-tight">{prix(PRIX_MODELE)} <span className="text-lg font-normal text-neutral-400">{t.commun.parModele}</span></p>
               <p className="relative mt-2 text-sm text-neutral-400">{a.premiumSous}</p>
               <ul className="relative mt-6 flex-1 space-y-2.5 text-sm text-neutral-200">
                 {a.premiumListe.map((x) => (
@@ -334,7 +334,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
         <div className="mx-auto max-w-3xl px-4">
           <h2 className="font-display text-center text-4xl font-semibold tracking-[-0.02em] text-neutral-950">{a.faqTitre}</h2>
           <div className="mt-10 space-y-3">
-            {a.faq(prix(PRIX_PREMIUM)).map((f) => (
+            {a.faq(prix(PRIX_MODELE)).map((f) => (
               <details key={f.q} className="group rounded-2xl border border-neutral-200 px-5 py-4 open:bg-neutral-50">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-neutral-900">
                   {f.q}
