@@ -19,10 +19,10 @@ const champ =
 function Bloc({ titre, children, ouvert = true }: { titre: string; children: ReactNode; ouvert?: boolean }) {
   return (
     <details open={ouvert} className="group rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-      <summary className="cursor-pointer select-none rounded-2xl px-5 py-3.5 text-[15px] font-semibold text-neutral-900 marker:text-[var(--b-primaire)] group-open:border-b group-open:border-neutral-100">
+      <summary className="cursor-pointer select-none rounded-2xl px-4 py-3.5 text-[15px] sm:px-5 font-semibold text-neutral-900 marker:text-[var(--b-primaire)] group-open:border-b group-open:border-neutral-100">
         {titre}
       </summary>
-      <div className="space-y-3 px-5 pb-5 pt-4">{children}</div>
+      <div className="space-y-3 px-4 pb-5 pt-4 sm:px-5">{children}</div>
     </details>
   );
 }
@@ -76,7 +76,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
   return (
     <div className="space-y-4">
       <Bloc titre={f.periode}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[400px]:grid-cols-2">
           <Texte label={f.moisPaye} type="month" valeur={etat.periode.mois} onChange={(v) => maj((e) => ({ ...e, periode: { ...e.periode, mois: v } }))} />
           <Texte label={f.datePaiement} type="date" valeur={etat.periode.datePaiement} onChange={(v) => maj((e) => ({ ...e, periode: { ...e.periode, datePaiement: v } }))} />
         </div>
@@ -85,13 +85,13 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
       <Bloc titre={f.employeur} ouvert={false}>
         <Texte label={f.raisonSociale} valeur={etat.employeur.raisonSociale} onChange={(v) => majEmployeur({ raisonSociale: v })} />
         <Texte label={f.adresse} valeur={etat.employeur.adresse} onChange={(v) => majEmployeur({ adresse: v })} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[400px]:grid-cols-2">
           <Texte label={f.niu} valeur={etat.employeur.niu} onChange={(v) => majEmployeur({ niu: v })} />
           <Texte label={f.numeroCnpsEmployeur} valeur={etat.employeur.numeroCnps} onChange={(v) => majEmployeur({ numeroCnps: v })} />
           <Texte label={f.activite} valeur={etat.employeur.activite} onChange={(v) => majEmployeur({ activite: v })} />
           <Texte label={f.effectif} valeur={etat.employeur.effectif} onChange={(v) => majEmployeur({ effectif: v })} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[400px]:grid-cols-2">
           <label className="block text-xs text-neutral-600">
             {f.tauxAt}
             <select className={`${champ} mt-1`} value={etat.employeur.tauxAccidentsTravail} onChange={(e) => majEmployeur({ tauxAccidentsTravail: Number(e.target.value) })}>
@@ -120,7 +120,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
 
       <Bloc titre={f.salarie(s.nom)}>
         <Texte label={f.nom} valeur={s.nom} onChange={(v) => majSalarie((x) => ({ ...x, nom: v }))} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[400px]:grid-cols-2">
           <Texte label={f.matricule} valeur={s.matricule} onChange={(v) => majSalarie((x) => ({ ...x, matricule: v }))} />
           <Texte label={f.numeroCnps} valeur={s.numeroCnps} onChange={(v) => majSalarie((x) => ({ ...x, numeroCnps: v }))} />
           <Texte label={f.emploi} valeur={s.emploi} onChange={(v) => majSalarie((x) => ({ ...x, emploi: v }))} />
@@ -134,12 +134,12 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
       <Bloc titre={f.remuneration}>
         {s.rubriques.map((r) => (
           <div key={r.id} className="rounded-xl border border-neutral-100 bg-neutral-50 p-2.5">
-            <div className="flex gap-2">
-              <input className={champ} value={r.libelle} onChange={(e) => majRubrique(r.id, { libelle: e.target.value })} aria-label={f.libelle} />
+            <div className="flex flex-wrap gap-2 min-[400px]:flex-nowrap">
+              <input className={`${champ} min-w-0 basis-full min-[400px]:basis-auto`} value={r.libelle} onChange={(e) => majRubrique(r.id, { libelle: e.target.value })} aria-label={f.libelle} />
               <input
                 type="number"
                 min={0}
-                className={`${champ} w-32 text-right`}
+                className={`${champ} min-w-0 flex-1 text-right min-[400px]:w-32 min-[400px]:flex-none`}
                 value={r.montant}
                 onChange={(e) => majRubrique(r.id, { montant: Math.max(0, Number(e.target.value) || 0) })}
                 aria-label={f.montant}
@@ -153,7 +153,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
                 ✕
               </button>
             </div>
-            <div className="mt-1.5 flex gap-4 text-xs text-neutral-600">
+            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
               <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisCnps} onChange={(e) => majRubrique(r.id, { soumisCnps: e.target.checked })} /> {f.soumisCnps}</label>
               <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisImpot} onChange={(e) => majRubrique(r.id, { soumisImpot: e.target.checked })} /> {f.soumisImpot}</label>
               <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={!!r.salaireBase} onChange={(e) => majRubrique(r.id, { salaireBase: e.target.checked })} /> {f.salaireBase}</label>
@@ -179,9 +179,9 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
 
       <Bloc titre={f.retenues} ouvert={s.retenuesDiverses.length > 0}>
         {s.retenuesDiverses.map((d) => (
-          <div key={d.id} className="flex gap-2">
+          <div key={d.id} className="flex flex-wrap gap-2 min-[400px]:flex-nowrap">
             <input
-              className={champ}
+              className={`${champ} min-w-0 basis-full min-[400px]:basis-auto`}
               value={d.libelle}
               onChange={(e) => majSalarie((x) => ({ ...x, retenuesDiverses: x.retenuesDiverses.map((y) => (y.id === d.id ? { ...y, libelle: e.target.value } : y)) }))}
               aria-label={f.libelle}
@@ -189,7 +189,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
             <input
               type="number"
               min={0}
-              className={`${champ} w-32 text-right`}
+              className={`${champ} min-w-0 flex-1 text-right min-[400px]:w-32 min-[400px]:flex-none`}
               value={d.montant}
               onChange={(e) => majSalarie((x) => ({ ...x, retenuesDiverses: x.retenuesDiverses.map((y) => (y.id === d.id ? { ...y, montant: Math.max(0, Number(e.target.value) || 0) } : y)) }))}
               aria-label={f.montant}
@@ -215,7 +215,7 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
 
       <Bloc titre={f.cumuls} ouvert={false}>
         <p className="text-xs text-neutral-500">{f.cumulsAide}</p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[400px]:grid-cols-2">
           <Nombre label={f.cumulBrut} valeur={s.cumulsPrecedents.brut} onChange={(v) => majCumul("brut", v)} />
           <Nombre label={f.cumulImposable} valeur={s.cumulsPrecedents.imposable} onChange={(v) => majCumul("imposable", v)} />
           <Nombre label={f.cumulIrpp} valeur={s.cumulsPrecedents.irpp} onChange={(v) => majCumul("irpp", v)} />

@@ -19,6 +19,7 @@ import { CLE_CREDITS, ajouterAchat, consommer, creditsRestants, lireAchats, type
 import { themeValide, variablesTheme } from "@/lib/theme";
 import { useLangue } from "@/components/Langue";
 import { Reglages } from "@/components/Reglages";
+import { AjusteLargeur } from "@/components/AjusteLargeur";
 import { chemin, localeDe } from "@/lib/i18n";
 
 
@@ -33,6 +34,23 @@ export default function Page() {
   const [export_, setExport] = useState<"aucun" | "un" | "tous">("aucun");
   const [achats, setAchatsBrut] = useState<Achat[]>([]);
   const [paiementOuvert, setPaiementOuvert] = useState(false);
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // Le menu « plus » se ferme au toucher en dehors ou avec Échap.
+  useEffect(() => {
+    if (!menuOuvert) return;
+    const dehors = (e: PointerEvent) => {
+      if (!menu.current?.contains(e.target as Node)) setMenuOuvert(false);
+    };
+    const echap = (e: KeyboardEvent) => e.key === "Escape" && setMenuOuvert(false);
+    document.addEventListener("pointerdown", dehors);
+    document.addEventListener("keydown", echap);
+    return () => {
+      document.removeEventListener("pointerdown", dehors);
+      document.removeEventListener("keydown", echap);
+    };
+  }, [menuOuvert]);
   const [annonce, setAnnonce] = useState<{ ok: boolean; texte: string } | null>(null);
 
   const setAchats = (a: Achat[]) => {
@@ -186,30 +204,30 @@ export default function Page() {
   const Modele = infoModele.composant;
   const simulation = !!etat.simulation;
   const premiumLibre = premiumDebloque();
-  const outil = "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-40";
+  const outil = "items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-40";
 
   return (
     <div style={variablesTheme(theme)} className="theme-site min-h-screen bg-neutral-50 text-neutral-700">
       {/* Barre d'application : page à part, outils toujours visibles */}
       <header className="no-print sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
-        <div className="flex h-16 items-center gap-3 px-3 sm:px-5">
-          <Link href={chemin(langue, "/")} className="group flex items-center gap-2 rounded-xl py-1 pr-2" aria-label={e_.retourAccueil}>
+        <div className="flex h-16 items-center gap-2 px-2 sm:gap-3 sm:px-5">
+          <Link href={chemin(langue, "/")} className="group flex shrink-0 items-center gap-1.5 rounded-xl py-1 pr-1 sm:gap-2 sm:pr-2" aria-label={e_.retourAccueil}>
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-neutral-400 transition group-hover:-translate-x-0.5 group-hover:text-neutral-800" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 18l-6-6 6-6" /></svg>
             <LogoMarque className="h-8 w-8" />
           </Link>
-          <div className="min-w-0 border-l border-neutral-200 pl-3">
+          <div className="min-w-0 flex-1 border-l border-neutral-200 pl-2.5 sm:pl-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--b-texte-primaire)]">{simulation ? e_.simulation : e_.editeur}</p>
             <h1 className="font-display truncate text-[15px] font-semibold leading-tight text-neutral-950">
               {salarie.nom || e_.bulletin} · {libelleMois(etat.periode.mois, localeDe(langue))}
             </h1>
           </div>
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-            <button className={outil} onClick={exporter} title={e_.exporterTitre}>
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <button className={`${outil} hidden sm:inline-flex`} onClick={exporter} title={e_.exporterTitre}>
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
               <span className="hidden lg:inline">{e_.exporter}</span>
             </button>
-            <button className={outil} onClick={() => fichier.current?.click()} title={e_.importerTitre}>
+            <button className={`${outil} hidden sm:inline-flex`} onClick={() => fichier.current?.click()} title={e_.importerTitre}>
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
               <span className="hidden lg:inline">{e_.importer}</span>
             </button>
@@ -226,31 +244,51 @@ export default function Page() {
             />
             <span className="mx-1 hidden h-6 w-px bg-neutral-200 sm:block" />
             <Reglages className="hidden sm:flex" />
-            <button className={outil} onClick={() => imprimer("un")} title={e_.imprimer}>
+            <button className={`${outil} hidden sm:inline-flex`} onClick={() => imprimer("un")} title={e_.imprimer}>
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v8H6z" /></svg>
-              <span className="hidden md:inline">{e_.imprimer}</span>
+              <span className="hidden lg:inline">{e_.imprimer}</span>
             </button>
             <button className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--b-primaire)] px-3 py-2 text-sm font-semibold text-[var(--b-sur-primaire)] shadow-sm transition hover:opacity-90 disabled:opacity-50 sm:px-4" disabled={export_ !== "aucun"} onClick={() => void telecharger("un")} title={e_.telechargerPdfTitre}>
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M12 12v6m0 0-3-3m3 3 3-3" /></svg>
-              <span className="hidden sm:inline">{export_ === "un" ? e_.generation : e_.telechargerPdf}</span>
+              <span className="hidden min-[400px]:inline lg:hidden">{export_ === "un" ? "…" : "PDF"}</span>
+              <span className="hidden lg:inline">{export_ === "un" ? e_.generation : e_.telechargerPdf}</span>
             </button>
+            {/* Petits écrans : les autres outils passent dans un menu */}
+            <div ref={menu} className="relative sm:hidden">
+              <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-neutral-700 hover:bg-neutral-100" aria-expanded={menuOuvert} aria-label={t.commun.plus} onClick={() => setMenuOuvert((o) => !o)}>
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
+              </button>
+              {menuOuvert && (
+                <>
+                  <div className="apparition absolute right-0 top-11 z-10 w-56 rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)]">
+                    <button type="button" className="flex w-full rounded-xl px-3 py-2.5 text-left text-sm text-neutral-800 hover:bg-neutral-50" onClick={() => { setMenuOuvert(false); exporter(); }}>{e_.exporterTitre}</button>
+                    <button type="button" className="flex w-full rounded-xl px-3 py-2.5 text-left text-sm text-neutral-800 hover:bg-neutral-50" onClick={() => { setMenuOuvert(false); fichier.current?.click(); }}>{e_.importerTitre}</button>
+                    <button type="button" className="flex w-full rounded-xl px-3 py-2.5 text-left text-sm text-neutral-800 hover:bg-neutral-50" onClick={() => { setMenuOuvert(false); imprimer("un"); }}>{e_.imprimer}</button>
+                    <button type="button" className="flex w-full rounded-xl px-3 py-2.5 text-left text-sm text-neutral-800 hover:bg-neutral-50" onClick={() => { setMenuOuvert(false); imprimer("tous"); }}>{e_.imprimerTous}</button>
+                    <div className="mt-1 flex justify-center border-t border-neutral-100 pt-2">
+                      <Reglages />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Barre d'état */}
-        <div className="flex items-center gap-2 overflow-x-auto border-t border-neutral-100 px-3 py-1.5 text-[11px] text-neutral-500 sm:px-5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-neutral-100 px-3 py-1.5 text-[11px] text-neutral-500 sm:px-5">
           <span className="inline-flex shrink-0 items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{e_.salariesCompte(etat.salaries.length)}</span>
           <span className="text-neutral-300">·</span>
           <span className="inline-flex shrink-0 items-center gap-1.5">{e_.masseNette} <strong className="font-semibold text-neutral-800">{fcfa([...resultats.values()].reduce((t, r) => t + r.netAPayer, 0))} FCFA</strong></span>
-          <span className="text-neutral-300">·</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5">{e_.modele} <strong className="font-semibold text-neutral-800">{nomModele}</strong></span>
-          <span className="ml-auto inline-flex shrink-0 items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />{e_.sauvegarde}</span>
+          <span className="hidden text-neutral-300 min-[420px]:inline">·</span>
+          <span className="hidden shrink-0 items-center gap-1.5 min-[420px]:inline-flex">{e_.modele} <strong className="font-semibold text-neutral-800">{nomModele}</strong></span>
+          <span className="ml-auto hidden shrink-0 items-center gap-1.5 md:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />{e_.sauvegarde}</span>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1500px] gap-6 px-3 pb-16 pt-6 sm:px-5 lg:grid-cols-[420px_1fr]">
-        <aside id="saisie" className="no-print space-y-4">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="mx-auto grid max-w-[1500px] gap-6 px-3 pb-28 pt-4 sm:px-5 sm:pt-6 lg:grid-cols-[minmax(340px,400px)_1fr] lg:pb-16 xl:grid-cols-[420px_1fr]">
+        <aside id="saisie" className="no-print min-w-0 scroll-mt-28 space-y-4">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-neutral-900">{e_.salaries}</h2>
               <button className="text-xs font-medium text-[var(--b-texte-primaire)] hover:underline" onClick={ajouterSalarie}>{e_.ajouter}</button>
@@ -307,7 +345,7 @@ export default function Page() {
           </button>
         </aside>
 
-        <main id="apercu" className="min-w-0">
+        <main id="apercu" className="min-w-0 scroll-mt-28">
           <div className="no-print mb-4 flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-[var(--b-primaire)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--b-sur-primaire)]">{e_.apercu}</span>
             <span className="text-xs text-neutral-500">{e_.apercuAide}{langue !== "fr" && ` ${e_.documentFrancais}`}</span>
@@ -339,10 +377,10 @@ export default function Page() {
             </div>
           )}
           {paiementOuvert && <Paiement nomModele={nomModele} suggestion={etat.salaries.length} onFermer={() => setPaiementOuvert(false)} />}
-          <div className="apercu-cadre overflow-x-auto rounded-3xl border border-neutral-200 bg-neutral-200/50 p-4 sm:p-8 lg:sticky lg:top-28 lg:p-4 xl:p-6">
-            <div ref={apercu} className={impression === "tous" ? "hidden" : ""}>
+          <div className="apercu-cadre rounded-2xl border border-neutral-200 bg-neutral-200/50 p-2 min-[400px]:p-3 sm:rounded-3xl sm:p-6 lg:sticky lg:top-28 lg:p-4 xl:p-6">
+            <AjusteLargeur ref={apercu} className={impression === "tous" ? "hidden" : ""}>
               <Modele key={cleApercu} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
-            </div>
+            </AjusteLargeur>
             {impression === "tous" && (
               <div className="hidden print:block">
                 {etat.salaries.map((s) => (
@@ -363,9 +401,18 @@ export default function Page() {
         </main>
       </div>
 
-      <footer className="no-print border-t border-neutral-100 py-6 text-center text-xs text-neutral-400">
+      <footer className="no-print border-t border-neutral-100 px-4 py-6 pb-24 text-center text-xs text-neutral-400 lg:pb-6">
         {e_.pied}
       </footer>
+
+      {/* Petits écrans : passer d'un geste de la saisie à l'aperçu */}
+      <nav className="no-print fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-md items-center gap-1 rounded-full border border-neutral-200 bg-white/90 p-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.3)] backdrop-blur lg:hidden" aria-label={e_.apercu}>
+        <a href="#saisie" className="flex-1 rounded-full px-4 py-2.5 text-center text-sm font-medium text-neutral-700 hover:bg-neutral-100">{t.commun.voirSaisie}</a>
+        <a href="#apercu" className="flex flex-[1.4] items-center justify-center gap-2 rounded-full bg-[var(--b-primaire)] px-4 py-2.5 text-sm font-semibold text-[var(--b-sur-primaire)]">
+          {t.commun.voirApercu}
+          <span className="tabular-nums opacity-80">{fcfa(resultat.netAPayer)}</span>
+        </a>
+      </nav>
     </div>
   );
 }

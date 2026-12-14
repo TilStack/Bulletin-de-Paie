@@ -8,6 +8,7 @@ import { Mascotte } from "@/components/Mascotte";
 import { PRIX_PREMIUM, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
 import { Reglages } from "@/components/Reglages";
+import { MenuMobile } from "@/components/MenuMobile";
 import { chemin, dictionnaire, estLangue, type Langue } from "@/lib/i18n";
 
 const DEPOT = "https://github.com/TilStack/Bulletin-de-Paie";
@@ -81,24 +82,37 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
   return (
     <div style={variablesTheme(violet)} className="theme-site min-h-screen bg-white text-neutral-700">
       {/* Navigation */}
-      <header className="entree sticky top-0 z-20 px-4 pt-3" style={{ "--d": "0s" } as React.CSSProperties}>
-        <nav className="mx-auto flex max-w-6xl items-center gap-2 rounded-full border border-neutral-200/80 bg-white/85 py-2 pl-3 pr-2 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur">
+      <header className="entree sticky top-0 z-30 px-3 pt-3 sm:px-4" style={{ "--d": "0s" } as React.CSSProperties}>
+        <nav className="relative mx-auto flex max-w-6xl items-center gap-2 rounded-full border border-neutral-200/80 bg-white/85 py-2 pl-3 pr-2 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur">
           <Link href={chemin(langue, "/")} className="mr-auto" aria-label={t.commun.accueil}>
             <Logo />
           </Link>
-          <div className="hidden items-center gap-1 text-sm text-neutral-600 md:flex">
-            <Link href={demo} className="rounded-full px-3.5 py-2 hover:text-neutral-900">{a.nav.demo}</Link>
-            <a href="#fonctionnalites" className="rounded-full px-3.5 py-2 hover:text-neutral-900">{a.nav.fonctionnalites}</a>
-            <a href="#modeles" className="rounded-full px-3.5 py-2 hover:text-neutral-900">{a.nav.modeles}</a>
-            <a href="#etapes" className="rounded-full px-3.5 py-2 hover:text-neutral-900">{a.nav.etapes}</a>
-            <a href="#tarifs" className="rounded-full px-3.5 py-2 hover:text-neutral-900">{a.nav.tarifs}</a>
-            <a href="#faq" className="rounded-full px-3.5 py-2 hover:text-neutral-900">{a.nav.faq}</a>
+          <div className="hidden items-center gap-0.5 text-sm text-neutral-600 lg:flex xl:gap-1">
+            <Link href={demo} className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.demo}</Link>
+            <a href="#fonctionnalites" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.fonctionnalites}</a>
+            <a href="#modeles" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.modeles}</a>
+            <a href="#etapes" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.etapes}</a>
+            <a href="#tarifs" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.tarifs}</a>
+            <a href="#faq" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.faq}</a>
           </div>
-          <Reglages className="ml-auto" />
-          <a href={DEPOT} className="hidden rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-neutral-400 sm:inline-flex">GitHub</a>
-          <Link href={creer} className="hidden rounded-full bg-[var(--b-primaire)] px-4 py-2 text-sm font-medium text-[var(--b-sur-primaire)] hover:opacity-90 min-[420px]:inline-flex">
+          <Reglages className="ml-auto hidden min-[400px]:flex" />
+          <a href={DEPOT} className="hidden rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-neutral-400 lg:inline-flex">GitHub</a>
+          <Link href={creer} className="hidden rounded-full bg-[var(--b-primaire)] px-4 py-2 text-sm font-medium text-[var(--b-sur-primaire)] hover:opacity-90 sm:inline-flex">
             {t.commun.creerBulletin}
           </Link>
+          <MenuMobile
+            liens={[
+              { href: demo, label: a.nav.demo },
+              { href: "#fonctionnalites", label: a.nav.fonctionnalites },
+              { href: "#modeles", label: a.nav.modeles },
+              { href: "#etapes", label: a.nav.etapes },
+              { href: "#tarifs", label: a.nav.tarifs },
+              { href: "#faq", label: a.nav.faq },
+            ]}
+            github={DEPOT}
+            creer={{ href: creer, label: t.commun.creerBulletin }}
+            libelles={{ ouvrir: t.commun.menu, fermer: t.commun.fermerMenu }}
+          />
         </nav>
       </header>
 
@@ -106,12 +120,12 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_60%_at_50%_0%,var(--b-teinte),transparent)]" />
         <div aria-hidden className="quadrillage pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]" />
-        <div className="mx-auto max-w-4xl px-4 pb-10 pt-16 text-center sm:pt-20">
-          <p className="entree inline-flex items-center gap-2 rounded-full border border-[var(--b-ligne)] bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--b-texte-primaire)]" style={{ "--d": "0.05s" } as React.CSSProperties}><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--b-accent)]" />{a.badge}</p>
-          <h1 style={{ "--d": "0.12s" } as React.CSSProperties} className="entree font-display mt-5 text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-950 sm:text-[64px]">
+        <div className="mx-auto max-w-4xl px-4 pb-10 pt-12 text-center sm:pt-20">
+          <p className="entree inline-flex items-center gap-2 rounded-full border border-[var(--b-ligne)] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--b-texte-primaire)] sm:text-xs sm:tracking-[0.18em]" style={{ "--d": "0.05s" } as React.CSSProperties}><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--b-accent)]" />{a.badge}</p>
+          <h1 style={{ "--d": "0.12s" } as React.CSSProperties} className="entree font-display mt-5 text-balance text-[36px] font-semibold leading-[1.04] tracking-[-0.035em] text-neutral-950 min-[380px]:text-[42px] sm:text-[64px] sm:leading-[1.02]">
             {a.titreAvant}<span className="text-[var(--b-texte-primaire)]">{a.titreCouleur}</span>{a.titreApres}
           </h1>
-          <p style={{ "--d": "0.2s" } as React.CSSProperties} className="entree mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-500">
+          <p style={{ "--d": "0.2s" } as React.CSSProperties} className="entree mx-auto mt-5 max-w-2xl text-base leading-relaxed text-neutral-500 sm:text-[17px]">
             {a.intro}
           </p>
           <div style={{ "--d": "0.28s" } as React.CSSProperties} className="entree mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -134,7 +148,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
             <div className="absolute left-1/2 top-16 hidden translate-x-[18%] rotate-6 md:block">
               <div className="flotte-lent shadow-2xl"><Miniature modele="elegance" theme={cameroun} largeur={280} /></div>
             </div>
-            <div className="flotte relative z-10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]">
+            <div className="flotte relative z-10 origin-top shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)] max-[380px]:scale-[0.86]">
               <Miniature modele="classique" theme={violet} largeur={330} />
             </div>
             <div className="absolute bottom-0 left-4 z-20 hidden lg:block">

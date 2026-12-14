@@ -6,6 +6,7 @@ import { Chargement } from "@/components/Chargement";
 import { FournisseurLangue } from "@/components/Langue";
 import { LANGUES, dictionnaire, estLangue } from "@/lib/i18n";
 import { SCRIPT_THEME } from "@/lib/theme-site";
+import { URL_SITE } from "@/lib/site";
 
 const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const texte = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   const t = dictionnaire(estLangue(lang) ? lang : "fr").meta;
   return {
-    metadataBase: new URL("https://bulletin-de-paie-six.vercel.app"),
+    metadataBase: new URL(URL_SITE),
     title: t.titre,
     description: t.description,
     openGraph: { title: t.titre, description: t.ogDescription, locale: lang === "en" ? "en_GB" : "fr_CM", type: "website" },

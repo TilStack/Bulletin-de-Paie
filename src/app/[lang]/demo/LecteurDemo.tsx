@@ -25,7 +25,7 @@ export function LecteurDemo() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="overflow-hidden rounded-3xl border border-neutral-200 surface-sombre shadow-[0_40px_80px_-40px_rgba(0,0,0,0.5)]">
+      <div className="overflow-hidden rounded-2xl border border-neutral-200 surface-sombre sm:rounded-3xl shadow-[0_40px_80px_-40px_rgba(0,0,0,0.5)]">
         <video
           ref={video}
           className="aspect-video w-full"
@@ -42,7 +42,7 @@ export function LecteurDemo() {
         </video>
       </div>
 
-      <ol className="space-y-1.5">
+      <ol className="grid content-start gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
         {chapitres.map((c) => (
           <li key={c.n}>
             <button

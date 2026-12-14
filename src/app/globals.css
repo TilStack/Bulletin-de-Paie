@@ -610,3 +610,10 @@ body {
     scale: none;
   }
 }
+
+/* Aperçu réduit sur petit écran : taille réelle à l'impression. */
+@media print {
+  .ajuste {
+    zoom: 1 !important;
+  }
+}
