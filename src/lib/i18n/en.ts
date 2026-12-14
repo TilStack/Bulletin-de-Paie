@@ -35,6 +35,7 @@ export const en: Dictionnaire = {
     plus: "More actions",
     parBulletin: "/ payslip",
     parModele: "/ template, for life",
+    hautDePage: "Back to top",
   },
   mascotte: {
     bulli: "Bulli, the Bulletin de Paie mascot",

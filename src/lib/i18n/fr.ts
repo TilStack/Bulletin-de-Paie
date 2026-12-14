@@ -35,6 +35,7 @@ export const fr = {
     plus: "Plus d'actions",
     parBulletin: "/ bulletin",
     parModele: "/ modèle, à vie",
+    hautDePage: "Revenir en haut de la page",
   },
   mascotte: {
     bulli: "Bulli, la mascotte de Bulletin de Paie",
