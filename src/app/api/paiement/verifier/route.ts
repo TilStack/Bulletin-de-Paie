@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { quantiteDeReference, signerJeton } from "@/lib/jeton";
-import { PRIX_PREMIUM } from "@/lib/prix";
+import { DEVISE, PRIX_PREMIUM, XAF_PAR_USD_MIN } from "@/lib/prix";
 
 /** Vérifie auprès de Notch Pay qu'un paiement est réglé, puis renvoie un jeton de crédits signé. */
 export async function POST(req: Request) {
@@ -23,7 +23,11 @@ export async function POST(req: Request) {
   if (t.status !== "complete") {
     return NextResponse.json({ statut: t.status ?? "inconnu", erreur: "Le paiement n'est pas confirmé." }, { status: 402 });
   }
-  if (t.currency !== "XAF" || Number(t.amount) < PRIX_PREMIUM * quantite) {
+  // Notch Pay peut renvoyer le montant dans la devise demandée (USD) ou converti en FCFA (Mobile Money).
+  const du = PRIX_PREMIUM * quantite;
+  const montant = Number(t.amount);
+  const regle = (t.currency === DEVISE && montant >= du - 0.001) || (t.currency === "XAF" && montant >= du * XAF_PAR_USD_MIN);
+  if (!regle) {
     return NextResponse.json({ erreur: "Montant du paiement incorrect." }, { status: 402 });
   }
   return NextResponse.json({ jeton: signerJeton(reference, quantite, secret), quantite });

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fcfa } from "@/lib/format";
-import { PRIX_PREMIUM } from "@/lib/prix";
+import { PRIX_PREMIUM, prix } from "@/lib/prix";
 
 interface Props {
   nomModele: string;
@@ -43,7 +42,7 @@ export function Paiement({ nomModele, suggestion, onFermer }: Props) {
           <div>
             <span className="rounded-full bg-neutral-950 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-accent)]">★ Premium</span>
             <h2 id="titre-paiement" className="font-display mt-2 text-2xl font-semibold tracking-tight text-neutral-950">Débloquer {nomModele}</h2>
-            <p className="mt-1 text-sm text-neutral-500">{fcfa(PRIX_PREMIUM)} FCFA par bulletin, valable sur tous les modèles premium. Les crédits restent dans ce navigateur.</p>
+            <p className="mt-1 text-sm text-neutral-500">{prix(PRIX_PREMIUM)} par bulletin, valable sur tous les modèles premium. Les crédits restent dans ce navigateur.</p>
           </div>
           <button type="button" onClick={onFermer} aria-label="Fermer" className="rounded-full p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800">✕</button>
         </div>
@@ -53,7 +52,7 @@ export function Paiement({ nomModele, suggestion, onFermer }: Props) {
           <button type="button" className="h-10 w-10 rounded-full border border-neutral-200 text-lg hover:border-neutral-400" onClick={() => setQuantite((q) => Math.max(1, q - 1))}>−</button>
           <input type="number" min={1} max={50} value={quantite} onChange={(e) => setQuantite(Math.min(50, Math.max(1, Math.floor(Number(e.target.value) || 1))))} className="h-10 w-20 rounded-xl border border-neutral-200 text-center text-lg font-semibold outline-none focus:border-[var(--b-primaire)]" />
           <button type="button" className="h-10 w-10 rounded-full border border-neutral-200 text-lg hover:border-neutral-400" onClick={() => setQuantite((q) => Math.min(50, q + 1))}>+</button>
-          <span className="font-display ml-auto text-2xl font-semibold text-neutral-950">{fcfa(PRIX_PREMIUM * quantite)} <span className="text-sm font-normal text-neutral-500">FCFA</span></span>
+          <span className="font-display ml-auto text-2xl font-semibold text-neutral-950">{prix(PRIX_PREMIUM * quantite)} <span className="text-sm font-normal text-neutral-500">USD</span></span>
         </div>
 
         <label htmlFor="contact-paiement" className="mt-4 block text-sm font-medium text-neutral-800">Numéro Mobile Money ou e-mail</label>
@@ -63,7 +62,7 @@ export function Paiement({ nomModele, suggestion, onFermer }: Props) {
         {erreur && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{erreur}</p>}
 
         <button type="button" disabled={envoi || contact.trim().length < 6} onClick={() => void payer()} className="mt-5 w-full rounded-full bg-[var(--b-primaire)] py-3 font-semibold text-[var(--b-sur-primaire)] shadow-[0_8px_24px_-8px_var(--b-primaire)] transition hover:opacity-95 disabled:opacity-50">
-          {envoi ? "Redirection vers le paiement…" : `Payer ${fcfa(PRIX_PREMIUM * quantite)} FCFA`}
+          {envoi ? "Redirection vers le paiement…" : `Payer ${prix(PRIX_PREMIUM * quantite)}`}
         </button>
         <p className="mt-3 text-center text-[11px] text-neutral-400">Les modèles Classique, Épuré, Compact et Administratif restent gratuits.</p>
       </div>
