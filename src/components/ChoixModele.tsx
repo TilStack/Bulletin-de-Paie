@@ -33,6 +33,42 @@ function Vignette({ id }: { id: IdModele }) {
         <div className="mt-auto h-1.5 border-y border-neutral-800" />
       </div>
     );
+  if (id === "compact")
+    return (
+      <div className="flex h-full flex-col gap-0.5">
+        <div className="h-1.5 w-1/2 rounded-sm bg-neutral-700" />
+        <div className={`h-0.5 ${p}`} />
+        <div className="flex flex-1 gap-0.5">
+          <div className="flex flex-1 flex-col gap-0.5">{[0, 1, 2].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}</div>
+          <div className="flex flex-1 flex-col gap-0.5">{[0, 1, 2].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}</div>
+        </div>
+        <div className="flex h-1.5 gap-0.5"><div className={`flex-1 rounded-sm ${l}`} /><div className={`flex-1 rounded-sm ${l}`} /><div className={`flex-[1.4] rounded-sm ${p}`} /></div>
+      </div>
+    );
+  if (id === "administratif")
+    return (
+      <div className="flex h-full flex-col gap-0.5">
+        <div className="grid h-3 grid-cols-3 border border-neutral-800"><div /><div className="bg-[var(--b-teinte)]" /><div className="border-l border-neutral-800" /></div>
+        <div className="grid flex-1 grid-cols-4 grid-rows-3 border border-neutral-800">{Array.from({ length: 12 }, (_, i) => <div key={i} className="border-[0.5px] border-neutral-400" />)}</div>
+        <div className={`h-1.5 border border-neutral-800 ${a}`} />
+      </div>
+    );
+  if (id === "elegance")
+    return (
+      <div className="flex h-full flex-col gap-0.5">
+        <div className="flex h-5 gap-1"><div className="flex flex-1 flex-col justify-end gap-0.5"><div className="h-1.5 w-3/4 rounded-sm bg-neutral-800" /><div className={`h-0.5 w-1/2 ${l}`} /></div><div className={`w-1/3 rounded-md ${p}`} /></div>
+        <div className="h-px bg-neutral-200" />
+        {[0, 1, 2, 3].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}
+      </div>
+    );
+  if (id === "graphique")
+    return (
+      <div className="flex h-full flex-col gap-0.5">
+        <div className="h-3 rounded-sm bg-[var(--b-fonce)]" />
+        <div className="flex gap-0.5"><div className={`h-2 flex-1 rounded-sm ${l}`} /><div className="flex h-2 w-1/3 overflow-hidden rounded-full"><div className={`w-1/2 ${p}`} /><div className={`w-1/4 ${a}`} /><div className="flex-1 bg-neutral-200" /></div></div>
+        {[0, 1, 2].map((i) => <div key={i} className={`h-1 rounded-sm ${l}`} />)}
+      </div>
+    );
   if (id === "prestige")
     return (
       <div className="flex h-full flex-col items-center gap-0.5">
@@ -101,7 +137,7 @@ export function ChoixModele({ modele, simulation, logo, premiumLibre, onModele, 
         )}
         <div className="flex-1 text-xs">
           <p className="font-medium text-neutral-800">Logo de l&apos;entreprise</p>
-          <p className="text-neutral-500">Modèles Moderne et Prestige · 500 Ko max</p>
+          <p className="text-neutral-500">Modèles premium · 500 Ko max</p>
         </div>
         <label className="cursor-pointer rounded-full border border-neutral-200 px-3 py-1 text-xs hover:border-neutral-400">
           {logo ? "Changer" : "Ajouter"}

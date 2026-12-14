@@ -43,6 +43,22 @@ body {
 .table-compacte {
   font-size: 10.5px;
 }
+/* Modèle Administratif : grille entièrement encadrée */
+.modele-admin .table-paie {
+  border: 2px solid #111;
+}
+.modele-admin .table-paie th,
+.modele-admin .table-paie td {
+  border: 1px solid #111;
+}
+.modele-admin .table-paie th {
+  background: #f4f4f5;
+  color: #111;
+}
+.modele-admin .table-paie .ligne-total td {
+  border-top: 2px solid #111;
+  background: var(--b-teinte);
+}
 
 /* Texte retouchable dans l'aperçu */
 .editable {
@@ -139,4 +155,218 @@ body {
   --b-ligne: color-mix(in srgb, #5b21b6 18%, white);
   --b-doux: color-mix(in srgb, #5b21b6 65%, #6b7280);
   --b-fonce: color-mix(in srgb, #5b21b6 80%, black);
+}
+
+/* ───────── Animations ───────── */
+
+/* Écran de chargement : purement CSS, il disparaît seul même sans JavaScript. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(60% 60% at 50% 40%, #f5f3ff, #fff);
+  animation: splash-sortie 0.45s ease 1.25s forwards;
+}
+@keyframes splash-sortie {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.splash-barre {
+  height: 4px;
+  width: 160px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ede9fe;
+}
+.splash-barre > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5b21b6, #facc15);
+  transform-origin: left;
+  animation: remplir 1.15s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes remplir {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Logo animé : la feuille monte, les lignes s'écrivent, le net se pose. */
+.logo-anime {
+  animation: logo-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.logo-anime .logo-feuille,
+.logo-anime .logo-coin {
+  animation: monter 0.5s ease 0.15s both;
+}
+.logo-anime .logo-l1,
+.logo-anime .logo-l2,
+.logo-anime .logo-net {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: ecrire 0.35s ease both;
+}
+.logo-anime .logo-l1 {
+  animation-delay: 0.45s;
+}
+.logo-anime .logo-l2 {
+  animation-delay: 0.6s;
+}
+.logo-anime .logo-net {
+  animation-delay: 0.78s;
+}
+@keyframes logo-pop {
+  from {
+    transform: scale(0.6) rotate(-8deg);
+    opacity: 0;
+  }
+}
+@keyframes monter {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes ecrire {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Entrée de la page, enchaînée après l'écran de chargement (--depart remis à 0 ensuite). */
+.entree {
+  animation: fondu-haut 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--depart, 0s) + var(--d, 0s));
+}
+@keyframes fondu-haut {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.apparition {
+  animation: fondu-haut 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Vitrine du hero : les bulletins flottent doucement. */
+.flotte {
+  animation: flotter 6s ease-in-out infinite;
+}
+.flotte-lent {
+  animation: flotter 7.5s ease-in-out -2s infinite;
+}
+@keyframes flotter {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+/* Carrousel continu des modèles. */
+.defile {
+  display: flex;
+  width: max-content;
+  animation: defiler 55s linear infinite;
+}
+.defile:hover {
+  animation-play-state: paused;
+}
+@keyframes defiler {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Maquette « Comment ça marche » : saisie puis bulletin généré, en boucle. */
+.frappe {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  border-right: 2px solid var(--b-primaire);
+  animation: frapper 8s steps(14) infinite, curseur 0.8s step-end infinite;
+  animation-delay: var(--d, 0s), 0s;
+  max-width: 0;
+}
+@keyframes frapper {
+  0%, 5% {
+    max-width: 0;
+  }
+  25%, 92% {
+    max-width: 14ch;
+  }
+  100% {
+    max-width: 0;
+  }
+}
+@keyframes curseur {
+  50% {
+    border-color: transparent;
+  }
+}
+.genere {
+  animation: generer 8s ease infinite;
+}
+@keyframes generer {
+  0%, 38% {
+    opacity: 0.25;
+    transform: translateY(10px) scale(0.97);
+    filter: blur(2px);
+  }
+  48%, 92% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  100% {
+    opacity: 0.25;
+    transform: translateY(10px) scale(0.97);
+    filter: blur(2px);
+  }
+}
+
+/* Révélation au défilement (navigateurs compatibles ; sinon contenu visible tout de suite). */
+@supports (animation-timeline: view()) {
+  .revele {
+    animation: fondu-haut linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    animation-delay: 0.2s;
+    animation-duration: 0.2s;
+  }
+  .logo-anime,
+  .logo-anime *,
+  .entree,
+  .apparition,
+  .flotte,
+  .flotte-lent,
+  .defile,
+  .frappe,
+  .genere,
+  .revele,
+  .splash-barre > span {
+    animation: none !important;
+  }
+  .frappe {
+    max-width: none;
+    border: 0;
+  }
+}
+
+@media print {
+  .splash {
+    display: none !important;
+  }
 }
