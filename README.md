@@ -23,6 +23,7 @@ Variables d'environnement (Vercel → Settings → Environment Variables) :
 | `NOTCHPAY_PUBLIC_KEY` | Clé publique Notch Pay (`pk_test_…` pour tester, `pk_live_…` en production) |
 | `PREMIUM_SECRET` | Longue chaîne aléatoire qui signe les codes de licence (`openssl rand -hex 32`) |
 | `NEXT_PUBLIC_PRIX_MODELE` | Prix d'un modèle premium en dollars US, payé une fois (5 par défaut) |
+| `NEXT_PUBLIC_PAIEMENT_ACTIF` | `1` pour ouvrir le paiement. Sinon, les modèles premium affichent « Bientôt disponible » (aperçu seul). |
 | `NEXT_PUBLIC_PREMIUM_LIBRE` | `1` pour débloquer tous les modèles premium sur une instance auto-hébergée |
 
 Sans `NOTCHPAY_PUBLIC_KEY` ni `PREMIUM_SECRET`, le bouton de paiement affiche « paiement pas encore configuré ».

@@ -36,6 +36,7 @@ export const fr = {
     parBulletin: "/ bulletin",
     parModele: "/ modèle, à vie",
     hautDePage: "Revenir en haut de la page",
+    bientot: "Bientôt disponible",
   },
   mascotte: {
     bulli: "Bulli, la mascotte de Bulletin de Paie",
@@ -163,6 +164,7 @@ export const fr = {
     pdfEchec: "Le PDF n'a pas pu être généré. Utilise « Imprimer » puis « Enregistrer en PDF ».",
     modeleDebloque: (nom: string) => `Modèle ${nom} débloqué. Ton code de licence :`,
     modeleEnApercu: (nom: string, prix: string) => `Le modèle ${nom} est en aperçu. Débloque-le pour ${prix}, une seule fois, bulletins illimités.`,
+    paiementBientot: (nom: string) => `Le modèle ${nom} est en aperçu. Son achat sera bientôt disponible ; en attendant, les 4 modèles gratuits s'impriment sans limite.`,
     copier: "Copier",
     codeCopie: "Copié",
     jaiUnCode: "J'ai un code",

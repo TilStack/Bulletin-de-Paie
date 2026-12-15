@@ -7,3 +7,6 @@ export const XAF_PAR_USD_MIN = 500;
 
 /** Affichage : « $5 », « $2.50 ». */
 export const prix = (montant: number) => `$${Number.isInteger(montant) ? montant : montant.toFixed(2)}`;
+
+/** Paiement ouvert ? Tant que NEXT_PUBLIC_PAIEMENT_ACTIF ne vaut pas « 1 », le premium affiche « Bientôt disponible ». */
+export const PAIEMENT_ACTIF = process.env.NEXT_PUBLIC_PAIEMENT_ACTIF === "1";
