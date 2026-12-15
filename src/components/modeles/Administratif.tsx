@@ -1,9 +1,11 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
+import { Devise, useBulletin } from "./contexte";
 
 /** Gratuit : grille entièrement encadrée, façon formulaire officiel. */
 export function Administratif({ employeur, periode, salarie, resultat: r, theme, simulation }: ModeleProps) {
+  const { pays } = useBulletin();
   return (
     <Feuille theme={theme} simulation={simulation} className="modele-admin p-[10mm_12mm]">
       <header className="grid grid-cols-[1fr_1.2fr_1fr] border-2 border-neutral-900">
@@ -13,7 +15,7 @@ export function Administratif({ employeur, periode, salarie, resultat: r, theme,
         </div>
         <div className="flex flex-col items-center justify-center bg-[var(--b-teinte)] p-2 text-center">
           <E fige={simulation} className="block text-[17px] font-black tracking-[0.08em] text-[var(--b-fonce)]">{titreDocument(simulation)}</E>
-          <span className="text-[10px] uppercase tracking-wider text-neutral-600">République du Cameroun</span>
+          {pays === "CM" && <span className="text-[10px] uppercase tracking-wider text-neutral-600">République du Cameroun</span>}
         </div>
         <div className="border-l border-neutral-900 text-[11px]">
           <div className="border-b border-neutral-900 p-2">
@@ -46,7 +48,7 @@ export function Administratif({ employeur, periode, salarie, resultat: r, theme,
 
       <div className="mt-2 flex border-2 border-neutral-900">
         <span className="flex-1 bg-[var(--b-accent)] px-3 py-2 text-sm font-black uppercase tracking-wider text-[var(--b-sur-accent)]">Net à payer</span>
-        <E className="border-l-2 border-neutral-900 px-4 py-2 text-xl font-black">{fcfa(r.netAPayer)} FCFA</E>
+        <E className="border-l-2 border-neutral-900 px-4 py-2 text-xl font-black">{fcfa(r.netAPayer)} <Devise /></E>
       </div>
 
       <TableCharges resultat={r} className="mt-2" />

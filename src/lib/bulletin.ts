@@ -1,5 +1,5 @@
-import { baremes, calculerBulletin, type BaremePaie, type ResultatCalcul } from "@/lib/paie";
-import type { EtatApp, Salarie } from "@/lib/etat";
+import { baremes, calculerBulletin, calculerGenerique, type BaremePaie, type ResultatCalcul } from "@/lib/paie";
+import { paysDe, type EtatApp, type Salarie } from "@/lib/etat";
 
 /** Barème de l'année du mois payé, ou le plus récent disponible. */
 export function baremeDuMois(mois: string): { bareme: BaremePaie; exact: boolean } {
@@ -10,6 +10,9 @@ export function baremeDuMois(mois: string): { bareme: BaremePaie; exact: boolean
 }
 
 export function calculerPour(etat: EtatApp, s: Salarie): ResultatCalcul {
+  if (paysDe(etat) === "autre") {
+    return calculerGenerique({ rubriques: s.rubriques, retenuesDiverses: s.retenuesDiverses, cotisations: etat.cotisations ?? [], cumulsPrecedents: s.cumulsPrecedents });
+  }
   const { bareme, exact } = baremeDuMois(etat.periode.mois);
   const r = calculerBulletin({
     bareme,

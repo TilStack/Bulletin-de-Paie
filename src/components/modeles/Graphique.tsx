@@ -1,6 +1,7 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
+import { Devise } from "./contexte";
 
 /** Premium : bandeau sombre, logo et répartition visuelle du salaire. */
 export function Graphique({ employeur, periode, salarie, resultat: r, theme, simulation, logo }: ModeleProps) {
@@ -47,7 +48,7 @@ export function Graphique({ employeur, periode, salarie, resultat: r, theme, sim
           </div>
           <div className="rounded-xl border border-[var(--b-ligne)] p-3">
             <p className="text-[10px] uppercase tracking-wider text-[var(--b-doux)]">Net à payer</p>
-            <E className="font-display block text-[22px] font-bold leading-tight text-[var(--b-fonce)]">{fcfa(r.netAPayer)} FCFA</E>
+            <E className="font-display block text-[22px] font-bold leading-tight text-[var(--b-fonce)]">{fcfa(r.netAPayer)} <Devise /></E>
             <div className="mt-2 flex h-2.5 overflow-hidden rounded-full">
               {parts.map((p) => (
                 <span key={p.nom} style={{ width: `${(Math.max(p.montant, 0) / total) * 100}%`, background: p.couleur }} />

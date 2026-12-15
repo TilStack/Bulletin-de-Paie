@@ -264,7 +264,7 @@ export function Scene() {
               )}
             </h1>
             <p className="mt-4 text-xl text-neutral-500">
-              {phase === "intro" ? "Démo pas à pas · Bulletin de Paie Cameroun" : "Gratuit, sans inscription · bp.tilstack.me"}
+              {phase === "intro" ? "Démo pas à pas · Bulletin de Paie" : "Gratuit, sans inscription · bp.tilstack.me"}
             </p>
           </div>
         </div>
