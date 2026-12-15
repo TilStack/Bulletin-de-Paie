@@ -10,7 +10,7 @@ import { Editeur } from "@/components/Editeur";
 import { calculerPour } from "@/lib/bulletin";
 import { CLE_STOCKAGE, estEtatValide, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
 import { fcfa, libelleMois } from "@/lib/format";
-import { PRIX_MODELE, prix } from "@/lib/prix";
+import { PAIEMENT_ACTIF, PRIX_MODELE, prix } from "@/lib/prix";
 import { Palettes } from "@/components/Palettes";
 import { Paiement } from "@/components/Paiement";
 import { LogoMarque } from "@/components/Logo";
@@ -127,7 +127,8 @@ export default function Page() {
   /** Un modèle premium non acheté reste en aperçu : impression et export ouvrent l'achat. */
   const autorise = (): boolean => {
     if (!payant) return true;
-    setPaiementOuvert(true);
+    if (PAIEMENT_ACTIF) setPaiementOuvert(true);
+    else setAnnonce({ ok: false, texte: e_.paiementBientot(nomModele) });
     return false;
   };
   const salarie = etat.salaries.find((s) => s.id === etat.selection) ?? etat.salaries[0];
@@ -366,9 +367,18 @@ export default function Page() {
           {payant && (
             <div className="no-print mb-4 flex flex-wrap items-center gap-3 rounded-2xl surface-sombre px-4 py-3 text-sm text-white">
               <span className="rounded-full bg-[var(--b-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">{t.commun.premium}</span>
-              <span className="flex-1">{e_.modeleEnApercu(nomModele, prix(PRIX_MODELE))}</span>
-              <button className="rounded-full bg-[var(--b-accent)] px-3 py-1 text-xs font-semibold text-[var(--b-sur-accent)] hover:opacity-90" onClick={() => setPaiementOuvert(true)}>{e_.debloquer}</button>
-              <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => setPaiementOuvert(true)}>{e_.jaiUnCode}</button>
+              {PAIEMENT_ACTIF ? (
+                <>
+                  <span className="flex-1">{e_.modeleEnApercu(nomModele, prix(PRIX_MODELE))}</span>
+                  <button className="rounded-full bg-[var(--b-accent)] px-3 py-1 text-xs font-semibold text-[var(--b-sur-accent)] hover:opacity-90" onClick={() => setPaiementOuvert(true)}>{e_.debloquer}</button>
+                  <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => setPaiementOuvert(true)}>{e_.jaiUnCode}</button>
+                </>
+              ) : (
+                <>
+                  <span className="flex-1">{e_.paiementBientot(nomModele)}</span>
+                  <span className="rounded-full border border-white/25 px-3 py-1 text-xs font-semibold text-[var(--b-accent)]">{t.commun.bientot}</span>
+                </>
+              )}
               <button className="rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/20" onClick={() => maj((e) => ({ ...e, modele: "classique" }))}>{e_.revenirGratuit}</button>
             </div>
           )}
@@ -388,7 +398,7 @@ export default function Page() {
               </button>
             </div>
           )}
-          {paiementOuvert && estModelePremium(etat.modele) && (
+          {paiementOuvert && PAIEMENT_ACTIF && estModelePremium(etat.modele) && (
             <Paiement
               modele={etat.modele}
               nomModele={nomModele}

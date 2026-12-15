@@ -5,7 +5,7 @@ import { fcfa } from "@/lib/format";
 import { resultatExemple, salarieExemple } from "@/lib/exemple";
 import { Logo } from "@/components/Logo";
 import { Mascotte } from "@/components/Mascotte";
-import { PRIX_MODELE, prix } from "@/lib/prix";
+import { PAIEMENT_ACTIF, PRIX_MODELE, prix } from "@/lib/prix";
 import type { IdModele } from "@/components/modeles";
 import { Reglages } from "@/components/Reglages";
 import { MenuMobile } from "@/components/MenuMobile";
@@ -320,7 +320,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
               <Mascotte pose="premium" className="absolute right-6 top-[4.5rem] hidden h-24 w-24 sm:block" />
               <div className="relative flex items-center justify-between">
                 <p className="font-semibold">{t.commun.premium}</p>
-                <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">Mobile Money</span>
+                <span className="rounded-full bg-[var(--b-accent)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">{PAIEMENT_ACTIF ? "Mobile Money" : t.commun.bientot}</span>
               </div>
               <p className="font-display relative mt-3 text-5xl font-semibold tracking-tight">{prix(PRIX_MODELE)} <span className="text-lg font-normal text-neutral-400">{t.commun.parModele}</span></p>
               <p className="relative mt-2 text-sm text-neutral-400">{a.premiumSous}</p>

@@ -36,6 +36,7 @@ export const en: Dictionnaire = {
     parBulletin: "/ payslip",
     parModele: "/ template, for life",
     hautDePage: "Back to top",
+    bientot: "Coming soon",
   },
   mascotte: {
     bulli: "Bulli, the Bulletin de Paie mascot",
@@ -163,6 +164,7 @@ export const en: Dictionnaire = {
     pdfEchec: "The PDF could not be generated. Use \"Print\" then \"Save as PDF\".",
     modeleDebloque: (nom: string) => `${nom} template unlocked. Your licence code:`,
     modeleEnApercu: (nom: string, prix: string) => `The ${nom} template is in preview. Unlock it for ${prix}, once, unlimited payslips.`,
+    paiementBientot: (nom: string) => `The ${nom} template is in preview. Buying it is coming soon; meanwhile, the 4 free templates print without limit.`,
     copier: "Copy",
     codeCopie: "Copied",
     jaiUnCode: "I have a code",
