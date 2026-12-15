@@ -17,6 +17,7 @@ export function LiensLegaux({ className = "" }: { className?: string }) {
           {docs[p].court}
         </Link>
       ))}
+      <span className="text-neutral-400">{t.commun.faitAvecCoeur}</span>
     </nav>
   );
 }

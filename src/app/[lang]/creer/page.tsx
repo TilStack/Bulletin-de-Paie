@@ -8,11 +8,12 @@ import { telechargerPdf } from "@/lib/pdf";
 import { premiumDebloque } from "@/lib/premium";
 import { Editeur } from "@/components/Editeur";
 import { calculerPour } from "@/lib/bulletin";
-import { CLE_STOCKAGE, estEtatValide, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
+import { CLE_STOCKAGE, deviseDe, estEtatValide, paysDe, etatInitial, nouveauSalarie, nouvelId, type EtatApp } from "@/lib/etat";
 import { fcfa, libelleMois } from "@/lib/format";
 import { PRIX_MODELE, prix } from "@/lib/prix";
 import { Palettes } from "@/components/Palettes";
 import { Paiement } from "@/components/Paiement";
+import { FournisseurBulletin } from "@/components/modeles/contexte";
 import { LogoMarque } from "@/components/Logo";
 import { Mascotte } from "@/components/Mascotte";
 import { CLE_LICENCES, ajouterLicence, estModelePremium, licencePour, lireLicences, type Licence } from "@/lib/licence";
@@ -133,7 +134,7 @@ export default function Page() {
   const salarie = etat.salaries.find((s) => s.id === etat.selection) ?? etat.salaries[0];
   const resultat = resultats.get(salarie.id)!;
   // Toute modification du formulaire régénère l'aperçu et efface les retouches manuelles.
-  const cleApercu = JSON.stringify([etat.employeur, etat.periode, salarie, etat.modele, etat.simulation, etat.logo]);
+  const cleApercu = JSON.stringify([etat.employeur, etat.periode, salarie, etat.modele, etat.simulation, etat.logo, etat.pays, etat.devise, etat.cotisations]);
 
   const imprimer = (mode: "un" | "tous") => {
     if (!autorise()) return;
@@ -280,7 +281,7 @@ export default function Page() {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-neutral-100 px-3 py-1.5 text-[11px] text-neutral-500 sm:px-5">
           <span className="inline-flex shrink-0 items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{e_.salariesCompte(etat.salaries.length)}</span>
           <span className="text-neutral-300">·</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5">{e_.masseNette} <strong className="font-semibold text-neutral-800">{fcfa([...resultats.values()].reduce((t, r) => t + r.netAPayer, 0))} FCFA</strong></span>
+          <span className="inline-flex shrink-0 items-center gap-1.5">{e_.masseNette} <strong className="font-semibold text-neutral-800">{fcfa([...resultats.values()].reduce((t, r) => t + r.netAPayer, 0))} {deviseDe(etat)}</strong></span>
           <span className="hidden text-neutral-300 min-[420px]:inline">·</span>
           <span className="hidden shrink-0 items-center gap-1.5 min-[420px]:inline-flex">{e_.modele} <strong className="font-semibold text-neutral-800">{nomModele}</strong></span>
           <span className="ml-auto hidden shrink-0 items-center gap-1.5 md:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[var(--b-accent)]" />{e_.sauvegarde}</span>
@@ -401,6 +402,7 @@ export default function Page() {
               }}
             />
           )}
+          <FournisseurBulletin pays={paysDe(etat)} devise={deviseDe(etat)}>
           <div className="apercu-cadre rounded-2xl border border-neutral-200 bg-neutral-200/50 p-2 min-[400px]:p-3 sm:rounded-3xl sm:p-6 lg:sticky lg:top-28 lg:p-4 xl:p-6">
             <AjusteLargeur ref={apercu} className={impression === "tous" ? "hidden" : ""}>
               <Modele key={cleApercu} theme={theme} simulation={simulation} logo={etat.logo} employeur={etat.employeur} periode={etat.periode} salarie={salarie} resultat={resultat} />
@@ -422,6 +424,7 @@ export default function Page() {
               ))}
             </div>
           )}
+          </FournisseurBulletin>
         </main>
       </div>
 

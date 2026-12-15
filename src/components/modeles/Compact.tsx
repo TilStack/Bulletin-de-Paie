@@ -1,6 +1,7 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
+import { Devise } from "./contexte";
 
 /** Gratuit : rémunération et retenues côte à côte, tient large sur une page. */
 export function Compact({ employeur, periode, salarie, resultat: r, theme, simulation }: ModeleProps) {
@@ -50,7 +51,7 @@ export function Compact({ employeur, periode, salarie, resultat: r, theme, simul
         </div>
         <div className="rounded-lg bg-[var(--b-primaire)] px-2 py-1.5 text-[var(--b-sur-primaire)]">
           <p className="text-[9px] uppercase tracking-wider opacity-80">Net à payer</p>
-          <E className="font-display text-lg font-bold">{fcfa(r.netAPayer)} FCFA</E>
+          <E className="font-display text-lg font-bold">{fcfa(r.netAPayer)} <Devise /></E>
         </div>
       </div>
 

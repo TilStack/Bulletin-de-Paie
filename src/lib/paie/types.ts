@@ -93,7 +93,9 @@ export type CodeLigne =
   | "PF"
   | "AT"
   | "CFC_EMP"
-  | "FNE";
+  | "FNE"
+  | "COTIS"
+  | "COTIS_EMP";
 
 export interface LigneBulletin {
   code: CodeLigne;
@@ -118,4 +120,26 @@ export interface ResultatCalcul {
   coutEmployeur: number;
   cumuls: Cumuls;
   avertissements: string[];
+}
+
+/**
+ * Cotisation saisie par l'utilisateur (mode « autre pays ») : un taux salarial et/ou patronal
+ * appliqué à l'assiette choisie, avec un plafond facultatif.
+ */
+export interface CotisationLibre {
+  libelle: string;
+  /** « cotisable » = rubriques cochées « cotisable » ; « imposable » = rubriques cochées « imposable » (impôt sur le revenu). */
+  assiette: "cotisable" | "imposable";
+  /** Taux en fraction (0.05 = 5 %). */
+  tauxSalarie: number;
+  tauxEmployeur: number;
+  /** Plafond mensuel de l'assiette, 0 ou absent = pas de plafond. */
+  plafond?: number;
+}
+
+export interface EntreeGenerique {
+  rubriques: Rubrique[];
+  retenuesDiverses?: RetenueDiverse[];
+  cotisations: CotisationLibre[];
+  cumulsPrecedents?: Cumuls;
 }

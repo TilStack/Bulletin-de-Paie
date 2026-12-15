@@ -1,4 +1,5 @@
 import type {
+  CotisationLibre,
   Cumuls,
   RegimePrestationsFamiliales,
   RetenueDiverse,
@@ -21,6 +22,10 @@ export interface InfosEmployeur {
 
 export type RubriqueEditee = Rubrique & { id: string };
 export type RetenueEditee = RetenueDiverse & { id: string };
+export type CotisationEditee = CotisationLibre & { id: string };
+
+/** « CM » : calcul camerounais automatique. « autre » : cotisations saisies par l'utilisateur. */
+export type Pays = "CM" | "autre";
 
 export interface Salarie {
   id: string;
@@ -57,7 +62,22 @@ export interface EtatApp {
   simulation?: boolean;
   /** Logo de l'employeur en data URL, affiché par les modèles premium. */
   logo?: string;
+  /** Pays de calcul ; absent des anciennes sauvegardes (= Cameroun). */
+  pays?: Pays;
+  /** Devise affichée en mode « autre pays » (FCFA au Cameroun). */
+  devise?: string;
+  /** Cotisations et impôts saisis en mode « autre pays ». */
+  cotisations?: CotisationEditee[];
 }
+
+export const paysDe = (e: Pick<EtatApp, "pays">): Pays => (e.pays === "autre" ? "autre" : "CM");
+export const deviseDe = (e: Pick<EtatApp, "pays" | "devise">): string => (paysDe(e) === "CM" ? "FCFA" : e.devise?.trim() || "€");
+
+/** Point de départ en mode « autre pays » : deux lignes à adapter (taux à 0 tant qu'ils ne sont pas saisis). */
+export const cotisationsDepart = (): CotisationEditee[] => [
+  { id: nouvelId(), libelle: "Sécurité sociale", assiette: "cotisable", tauxSalarie: 0, tauxEmployeur: 0 },
+  { id: nouvelId(), libelle: "Impôt sur le revenu", assiette: "imposable", tauxSalarie: 0, tauxEmployeur: 0 },
+];
 
 export const CLE_STOCKAGE = "bulletin-de-paie:v1";
 
@@ -133,6 +153,9 @@ export function estEtatValide(x: unknown): x is EtatApp {
     !!e.periode &&
     Array.isArray(e.salaries) &&
     e.salaries.length > 0 &&
-    e.salaries.every((s) => Array.isArray(s.rubriques) && Array.isArray(s.retenuesDiverses))
+    e.salaries.every((s) => Array.isArray(s.rubriques) && Array.isArray(s.retenuesDiverses)) &&
+    (e.cotisations === undefined ||
+      (Array.isArray(e.cotisations) &&
+        e.cotisations.every((c) => !!c && typeof c.libelle === "string" && Number.isFinite(c.tauxSalarie) && Number.isFinite(c.tauxEmployeur) && c.tauxSalarie >= 0 && c.tauxEmployeur >= 0)))
   );
 }

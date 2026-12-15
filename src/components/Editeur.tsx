@@ -3,7 +3,11 @@
 import type { ReactNode } from "react";
 import type { Cumuls } from "@/lib/paie";
 import {
+  cotisationsDepart,
+  deviseDe,
   nouvelId,
+  paysDe,
+  type CotisationEditee,
   type EtatApp,
   type InfosEmployeur,
   type RubriqueEditee,
@@ -52,6 +56,26 @@ function Nombre({ label, valeur, onChange }: { label: string; valeur: number; on
   );
 }
 
+const DEVISES = ["€", "$", "£", "FCFA", "F CFA (XOF)", "CHF", "CAD", "MAD", "DZD", "TND", "NGN", "GHS", "KES", "XAF", "GNF", "CDF"];
+
+/** Taux en pourcentage dans le champ, en fraction dans l'état. */
+function Taux({ label, valeur, onChange }: { label: string; valeur: number; onChange: (v: number) => void }) {
+  return (
+    <label className="block text-[11px] text-neutral-500">
+      {label}
+      <input
+        type="number"
+        min={0}
+        max={100}
+        step={0.01}
+        className={`${champ} mt-0.5 text-right`}
+        value={Math.round(valeur * 10000) / 100}
+        onChange={(e) => onChange(Math.min(100, Math.max(0, Number(e.target.value) || 0)) / 100)}
+      />
+    </label>
+  );
+}
+
 /** Rubriques rapides. Le libellé ajouté reste en français, comme le bulletin. */
 const modeles: Omit<RubriqueEditee, "id">[] = [
   { libelle: "Prime", montant: 0, soumisCnps: true, soumisImpot: true },
@@ -72,6 +96,10 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
     majSalarie((x) => ({ ...x, rubriques: x.rubriques.map((r) => (r.id === id ? { ...r, ...p } : r)) }));
   const majCumul = (k: keyof Cumuls, v: number) =>
     majSalarie((x) => ({ ...x, cumulsPrecedents: { ...x.cumulsPrecedents, [k]: v } }));
+  const cm = paysDe(etat) === "CM";
+  const cotisations = etat.cotisations ?? [];
+  const majCotisation = (id: string, p: Partial<CotisationEditee>) =>
+    maj((e) => ({ ...e, cotisations: (e.cotisations ?? []).map((c) => (c.id === id ? { ...c, ...p } : c)) }));
 
   return (
     <div className="space-y-4">
@@ -82,16 +110,82 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
         </div>
       </Bloc>
 
+      <Bloc titre={f.paysTitre}>
+        <label className="block text-xs text-neutral-600">
+          {f.pays}
+          <select
+            className={`${champ} mt-1`}
+            value={paysDe(etat)}
+            onChange={(e) => {
+              const pays = e.target.value === "autre" ? "autre" : "CM";
+              maj((x) => ({ ...x, pays, cotisations: pays === "autre" && !x.cotisations?.length ? cotisationsDepart() : x.cotisations }));
+            }}
+          >
+            <option value="CM">{f.paysCm}</option>
+            <option value="autre">{f.paysAutre}</option>
+          </select>
+        </label>
+        {!cm && (
+          <>
+            <p className="text-xs text-neutral-500">{f.paysAide}</p>
+            <label className="block text-xs text-neutral-600">
+              {f.devise}
+              <input list="devises" className={`${champ} mt-1`} value={etat.devise ?? ""} placeholder={deviseDe(etat)} onChange={(e) => maj((x) => ({ ...x, devise: e.target.value.slice(0, 16) }))} />
+              <datalist id="devises">{DEVISES.map((d) => <option key={d} value={d} />)}</datalist>
+            </label>
+            <p className="pt-1 text-[11px] font-medium uppercase tracking-wider text-neutral-400">{f.cotisations}</p>
+            <p className="text-xs text-neutral-500">{f.cotisationsAide}</p>
+            {cotisations.map((c) => (
+              <div key={c.id} className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-2.5">
+                <div className="flex gap-2">
+                  <input className={`${champ} min-w-0 flex-1`} value={c.libelle} onChange={(e) => majCotisation(c.id, { libelle: e.target.value })} aria-label={f.libelle} />
+                  <button
+                    type="button"
+                    className="rounded-md px-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800"
+                    onClick={() => maj((e) => ({ ...e, cotisations: (e.cotisations ?? []).filter((y) => y.id !== c.id) }))}
+                    aria-label={f.supprimer}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block text-[11px] text-neutral-500">
+                    {f.assiette}
+                    <select className={`${champ} mt-0.5`} value={c.assiette} onChange={(e) => majCotisation(c.id, { assiette: e.target.value === "imposable" ? "imposable" : "cotisable" })}>
+                      <option value="cotisable">{f.assietteCotisable}</option>
+                      <option value="imposable">{f.assietteImposable}</option>
+                    </select>
+                  </label>
+                  <Taux label={f.tauxSalarie} valeur={c.tauxSalarie} onChange={(v) => majCotisation(c.id, { tauxSalarie: v })} />
+                  <Taux label={f.tauxEmployeur} valeur={c.tauxEmployeur} onChange={(v) => majCotisation(c.id, { tauxEmployeur: v })} />
+                  <label className="block text-[11px] text-neutral-500">
+                    {f.plafond}
+                    <input type="number" min={0} className={`${champ} mt-0.5 text-right`} value={c.plafond || ""} onChange={(e) => majCotisation(c.id, { plafond: Math.max(0, Number(e.target.value) || 0) })} />
+                  </label>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="rounded-full border border-neutral-200 px-3 py-1 text-xs text-neutral-800 hover:border-[var(--b-primaire)] hover:bg-[var(--b-teinte)]"
+              onClick={() => maj((e) => ({ ...e, cotisations: [...(e.cotisations ?? []), { id: nouvelId(), libelle: f.nouvelleCotisation, assiette: "cotisable", tauxSalarie: 0, tauxEmployeur: 0 }] }))}
+            >
+              {f.ajouterCotisation}
+            </button>
+          </>
+        )}
+      </Bloc>
+
       <Bloc titre={f.employeur} ouvert={false}>
         <Texte label={f.raisonSociale} valeur={etat.employeur.raisonSociale} onChange={(v) => majEmployeur({ raisonSociale: v })} />
         <Texte label={f.adresse} valeur={etat.employeur.adresse} onChange={(v) => majEmployeur({ adresse: v })} />
         <div className="grid gap-3 min-[400px]:grid-cols-2">
-          <Texte label={f.niu} valeur={etat.employeur.niu} onChange={(v) => majEmployeur({ niu: v })} />
-          <Texte label={f.numeroCnpsEmployeur} valeur={etat.employeur.numeroCnps} onChange={(v) => majEmployeur({ numeroCnps: v })} />
+          <Texte label={cm ? f.niu : f.idFiscal} valeur={etat.employeur.niu} onChange={(v) => majEmployeur({ niu: v })} />
+          <Texte label={cm ? f.numeroCnpsEmployeur : f.idSocialEmployeur} valeur={etat.employeur.numeroCnps} onChange={(v) => majEmployeur({ numeroCnps: v })} />
           <Texte label={f.activite} valeur={etat.employeur.activite} onChange={(v) => majEmployeur({ activite: v })} />
           <Texte label={f.effectif} valeur={etat.employeur.effectif} onChange={(v) => majEmployeur({ effectif: v })} />
         </div>
-        <div className="grid gap-3 min-[400px]:grid-cols-2">
+        {cm && <div className="grid gap-3 min-[400px]:grid-cols-2">
           <label className="block text-xs text-neutral-600">
             {f.tauxAt}
             <select className={`${champ} mt-1`} value={etat.employeur.tauxAccidentsTravail} onChange={(e) => majEmployeur({ tauxAccidentsTravail: Number(e.target.value) })}>
@@ -115,14 +209,14 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
               <option value="enseignementPrive">{f.regimes.enseignementPrive}</option>
             </select>
           </label>
-        </div>
+        </div>}
       </Bloc>
 
       <Bloc titre={f.salarie(s.nom)}>
         <Texte label={f.nom} valeur={s.nom} onChange={(v) => majSalarie((x) => ({ ...x, nom: v }))} />
         <div className="grid gap-3 min-[400px]:grid-cols-2">
           <Texte label={f.matricule} valeur={s.matricule} onChange={(v) => majSalarie((x) => ({ ...x, matricule: v }))} />
-          <Texte label={f.numeroCnps} valeur={s.numeroCnps} onChange={(v) => majSalarie((x) => ({ ...x, numeroCnps: v }))} />
+          <Texte label={cm ? f.numeroCnps : f.idSocial} valeur={s.numeroCnps} onChange={(v) => majSalarie((x) => ({ ...x, numeroCnps: v }))} />
           <Texte label={f.emploi} valeur={s.emploi} onChange={(v) => majSalarie((x) => ({ ...x, emploi: v }))} />
           <Texte label={f.categorie} valeur={s.categorie} onChange={(v) => majSalarie((x) => ({ ...x, categorie: v }))} />
           <Texte label={f.dateEmbauche} type="date" valeur={s.dateEmbauche} onChange={(v) => majSalarie((x) => ({ ...x, dateEmbauche: v }))} />
@@ -154,8 +248,8 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
               </button>
             </div>
             <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
-              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisCnps} onChange={(e) => majRubrique(r.id, { soumisCnps: e.target.checked })} /> {f.soumisCnps}</label>
-              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisImpot} onChange={(e) => majRubrique(r.id, { soumisImpot: e.target.checked })} /> {f.soumisImpot}</label>
+              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisCnps} onChange={(e) => majRubrique(r.id, { soumisCnps: e.target.checked })} /> {cm ? f.soumisCnps : f.soumisCotis}</label>
+              <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={r.soumisImpot} onChange={(e) => majRubrique(r.id, { soumisImpot: e.target.checked })} /> {cm ? f.soumisImpot : f.soumisImposable}</label>
               <label className="flex items-center gap-1"><input type="checkbox" className="accent-[var(--b-primaire)]" checked={!!r.salaireBase} onChange={(e) => majRubrique(r.id, { salaireBase: e.target.checked })} /> {f.salaireBase}</label>
             </div>
           </div>
@@ -218,8 +312,8 @@ export function Editeur({ etat, maj }: { etat: EtatApp; maj: Maj }) {
         <div className="grid gap-3 min-[400px]:grid-cols-2">
           <Nombre label={f.cumulBrut} valeur={s.cumulsPrecedents.brut} onChange={(v) => majCumul("brut", v)} />
           <Nombre label={f.cumulImposable} valeur={s.cumulsPrecedents.imposable} onChange={(v) => majCumul("imposable", v)} />
-          <Nombre label={f.cumulIrpp} valeur={s.cumulsPrecedents.irpp} onChange={(v) => majCumul("irpp", v)} />
-          <Nombre label={f.cumulCnps} valeur={s.cumulsPrecedents.cnpsSalarie} onChange={(v) => majCumul("cnpsSalarie", v)} />
+          <Nombre label={cm ? f.cumulIrpp : f.cumulImpots} valeur={s.cumulsPrecedents.irpp} onChange={(v) => majCumul("irpp", v)} />
+          <Nombre label={cm ? f.cumulCnps : f.cumulCotis} valeur={s.cumulsPrecedents.cnpsSalarie} onChange={(v) => majCumul("cnpsSalarie", v)} />
           <Nombre label={f.cumulNet} valeur={s.cumulsPrecedents.net} onChange={(v) => majCumul("net", v)} />
         </div>
       </Bloc>

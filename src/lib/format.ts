@@ -1,6 +1,8 @@
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export const fcfa = (n: number): string => nf.format(n);
+/** Montant : entier sans décimales (FCFA), sinon deux décimales (devises à centimes). */
+export const fcfa = (n: number): string => (Number.isInteger(n) ? nf : nf2).format(n);
 
 export const pourcent = (t?: number): string =>
   t === undefined ? "" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(t * 100)} %`;

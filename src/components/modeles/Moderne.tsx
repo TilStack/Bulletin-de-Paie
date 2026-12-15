@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { Devise } from "./contexte";
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
 
 /** Premium : colonne latérale colorée avec l'identité, contenu à droite. */
@@ -32,7 +33,7 @@ export function Moderne({ employeur, periode, salarie, resultat: r, theme, simul
         <div className="mt-auto rounded-2xl bg-[var(--b-accent)] p-4 text-[var(--b-sur-accent)]">
           <p className="text-[10px] font-bold uppercase tracking-[0.15em]">Net à payer</p>
           <E className="font-display mt-1 block text-[22px] font-bold leading-tight">{fcfa(r.netAPayer)}</E>
-          <span className="text-[11px]">FCFA · payé le <E>{dateFr(periode.datePaiement) || "…"}</E></span>
+          <span className="text-[11px]"><Devise /> · payé le <E>{dateFr(periode.datePaiement) || "…"}</E></span>
         </div>
       </aside>
 

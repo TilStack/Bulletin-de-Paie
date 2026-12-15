@@ -1,6 +1,6 @@
 # Bulletin de Paie
 
-Application web open source pour générer des bulletins de paie conformes au droit camerounais (CNPS, IRPP, CAC, CFC, RAV, TDL), les modifier librement et les imprimer en PDF. Tout tourne dans le navigateur : aucune donnée ne quitte votre poste.
+Application web open source pour générer des bulletins de paie, pour tous les pays, les modifier librement et les imprimer en PDF. Deux modes : **Cameroun** (calcul automatique CNPS, IRPP, CAC, CFC, RAV, TDL) et **Autre pays** (devise au choix, cotisations et impôts saisis avec leurs taux salarié/employeur et un plafond facultatif). Fait avec ♥ au Cameroun. Tout tourne dans le navigateur : aucune donnée ne quitte votre poste.
 
 En ligne : **https://bp.tilstack.me**
 

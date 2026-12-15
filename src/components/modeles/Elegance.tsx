@@ -1,6 +1,7 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
+import { Devise } from "./contexte";
 
 /** Premium : le net en vedette dans l'en-tête, typographie éditoriale, filets fins. */
 export function Elegance({ employeur, periode, salarie, resultat: r, theme, simulation, logo }: ModeleProps) {
@@ -24,7 +25,7 @@ export function Elegance({ employeur, periode, salarie, resultat: r, theme, simu
           <span className="text-[10px] uppercase tracking-[0.2em] opacity-75">Net à payer</span>
           <E className="font-display text-[26px] font-bold leading-tight">{fcfa(r.netAPayer)}</E>
           <span className="flex items-center justify-between text-[10px] opacity-80">
-            <span>FCFA</span>
+            <span><Devise /></span>
             <span className="h-1 w-10 rounded-full bg-[var(--b-accent)]" />
           </span>
         </div>

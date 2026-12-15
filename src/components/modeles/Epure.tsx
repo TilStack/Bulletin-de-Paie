@@ -1,6 +1,7 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, type ModeleProps } from "./commun";
+import { Devise } from "./contexte";
 
 /** Modèle sobre : peu d'aplats, idéal pour les imprimantes de bureau. */
 export function Epure({ employeur, periode, salarie, resultat: r, theme, simulation }: ModeleProps) {
@@ -35,7 +36,7 @@ export function Epure({ employeur, periode, salarie, resultat: r, theme, simulat
 
       <div className="mt-4 flex items-baseline justify-between border-y border-neutral-900 py-2">
         <span className="text-sm font-semibold uppercase tracking-wider text-neutral-900">Net à payer</span>
-        <E className="font-display text-2xl font-semibold text-[var(--b-primaire)]">{fcfa(r.netAPayer)} FCFA</E>
+        <E className="font-display text-2xl font-semibold text-[var(--b-primaire)]">{fcfa(r.netAPayer)} <Devise /></E>
       </div>
 
       <TableCharges resultat={r} className="mt-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
+import { Devise } from "./contexte";
 
 /** Premium : logo de l'entreprise, en-tête centré et filets doubles. */
 export function Prestige({ employeur, periode, salarie, resultat: r, theme, simulation, logo }: ModeleProps) {
@@ -56,7 +57,7 @@ export function Prestige({ employeur, periode, salarie, resultat: r, theme, simu
         </div>
         <div className="bg-[var(--b-primaire)] px-3 py-2 text-[var(--b-sur-primaire)]">
           <p className="text-[10px] uppercase tracking-wider opacity-80">Net à payer</p>
-          <E className="font-display text-lg font-bold">{fcfa(r.netAPayer)} FCFA</E>
+          <E className="font-display text-lg font-bold">{fcfa(r.netAPayer)} <Devise /></E>
         </div>
       </div>
 

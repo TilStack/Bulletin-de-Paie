@@ -1,6 +1,7 @@
 "use client";
 
 import { ChampsEmployeur, ChampsSalarie, E, Feuille, MentionPied, Signatures, TableCharges, TableCumuls, TableGains, TableRetenues, dateFr, fcfa, libelleMois, titreDocument, type ModeleProps } from "./commun";
+import { Devise } from "./contexte";
 
 export function Classique({ employeur, periode, salarie, resultat: r, theme, simulation }: ModeleProps) {
   return (
@@ -34,7 +35,7 @@ export function Classique({ employeur, periode, salarie, resultat: r, theme, sim
 
       <div className="mt-3 flex items-center justify-between rounded-xl bg-[var(--b-accent)] px-5 py-3 text-[var(--b-sur-accent)]">
         <span className="text-sm font-bold uppercase tracking-wider">Net à payer</span>
-        <E className="text-2xl font-extrabold">{fcfa(r.netAPayer)} FCFA</E>
+        <E className="text-2xl font-extrabold">{fcfa(r.netAPayer)} <Devise /></E>
       </div>
 
       <TableCharges resultat={r} className="mt-3" />

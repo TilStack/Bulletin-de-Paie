@@ -5,6 +5,7 @@ import type { ResultatCalcul } from "@/lib/paie";
 import type { InfosEmployeur, Periode, Salarie } from "@/lib/etat";
 import { dateFr, fcfa, libelleMois, pourcent } from "@/lib/format";
 import { variablesTheme, type Theme } from "@/lib/theme";
+import { useBulletin } from "./contexte";
 
 export interface ModeleProps {
   employeur: InfosEmployeur;
@@ -41,11 +42,12 @@ export const titreDocument = (simulation: boolean) => (simulation ? "SIMULATION 
 
 /** Champs employeur ; les identifiants officiels sont retirés en simulation. */
 export function ChampsEmployeur({ employeur, simulation }: { employeur: InfosEmployeur; simulation: boolean }) {
+  const { libelles: l } = useBulletin();
   return (
     <>
       <Champ label="Adresse" valeur={employeur.adresse} />
-      {!simulation && <Champ label="NIU" valeur={employeur.niu} />}
-      {!simulation && <Champ label="N° CNPS" valeur={employeur.numeroCnps} />}
+      {!simulation && <Champ label={l.idFiscal} valeur={employeur.niu} />}
+      {!simulation && <Champ label={l.idSocial} valeur={employeur.numeroCnps} />}
       <Champ label="Activité" valeur={employeur.activite} />
       <Champ label="Effectif" valeur={employeur.effectif} />
     </>
@@ -53,10 +55,11 @@ export function ChampsEmployeur({ employeur, simulation }: { employeur: InfosEmp
 }
 
 export function ChampsSalarie({ salarie, simulation }: { salarie: Salarie; simulation: boolean }) {
+  const { libelles: l } = useBulletin();
   return (
     <>
       <Champ label="Matricule" valeur={salarie.matricule} />
-      {!simulation && <Champ label="N° CNPS" valeur={salarie.numeroCnps} />}
+      {!simulation && <Champ label={l.idSocial} valeur={salarie.numeroCnps} />}
       <Champ label="Emploi" valeur={salarie.emploi} />
       <Champ label="Catégorie" valeur={salarie.categorie} />
       <Champ label="Date d'embauche" valeur={dateFr(salarie.dateEmbauche)} />
@@ -67,13 +70,14 @@ export function ChampsSalarie({ salarie, simulation }: { salarie: Salarie; simul
 }
 
 export function TableGains({ salarie, resultat: r, className = "" }: { salarie: Salarie; resultat: ResultatCalcul; className?: string }) {
+  const { libelles: l } = useBulletin();
   return (
     <table className={`table-paie ${className}`}>
       <thead>
         <tr>
           <th className="w-1/2">Éléments de rémunération</th>
-          <th>CNPS</th>
-          <th>Impôt</th>
+          <th>{l.colonneCotisable}</th>
+          <th>{l.colonneImposable}</th>
           <th className="text-right">Montant</th>
         </tr>
       </thead>
@@ -154,6 +158,7 @@ export function TableCharges({ resultat: r, className = "" }: { resultat: Result
 }
 
 export function TableCumuls({ resultat: r, periode, className = "" }: { resultat: ResultatCalcul; periode: Periode; className?: string }) {
+  const { libelles: l } = useBulletin();
   return (
     <table className={`table-paie table-compacte ${className}`}>
       <thead>
@@ -161,8 +166,8 @@ export function TableCumuls({ resultat: r, periode, className = "" }: { resultat
           <th>Cumuls annuels</th>
           <th className="text-right">Brut</th>
           <th className="text-right">Imposable</th>
-          <th className="text-right">IRPP</th>
-          <th className="text-right">CNPS salarié</th>
+          <th className="text-right">{l.cumulImpots}</th>
+          <th className="text-right">{l.cumulCotisations}</th>
           <th className="text-right">Net</th>
         </tr>
       </thead>
