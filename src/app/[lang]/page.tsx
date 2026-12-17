@@ -80,6 +80,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
   const a = t.accueil;
   const creer = chemin(langue, "/creer");
   const demo = chemin(langue, "/demo");
+  const facture = chemin(langue, "/facture");
   const [brut, net] = a.brutNet(fcfa(resultatExemple.netAPayer));
   return (
     <div style={variablesTheme(violet)} className="theme-site min-h-screen bg-white text-neutral-700">
@@ -91,6 +92,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
           </Link>
           <div className="hidden items-center gap-0.5 text-sm text-neutral-600 lg:flex xl:gap-1">
             <Link href={demo} className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.demo}</Link>
+            <Link href={facture} className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.factures}</Link>
             <a href="#fonctionnalites" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.fonctionnalites}</a>
             <a href="#modeles" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.modeles}</a>
             <a href="#etapes" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.etapes}</a>
@@ -105,6 +107,7 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
           <MenuMobile
             liens={[
               { href: demo, label: a.nav.demo },
+              { href: facture, label: a.nav.factures },
               { href: "#fonctionnalites", label: a.nav.fonctionnalites },
               { href: "#modeles", label: a.nav.modeles },
               { href: "#etapes", label: a.nav.etapes },
@@ -161,6 +164,26 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
           <p className="mt-4 text-center text-xs text-neutral-400">{a.calculsAuto}</p>
+        </div>
+      </section>
+
+      {/* Factures */}
+      <section id="factures" className="scroll-mt-24 px-4 pt-6">
+        <div className="revele mx-auto flex max-w-6xl flex-col gap-6 rounded-3xl border border-[var(--b-ligne)] bg-[var(--b-teinte)] p-6 sm:p-10 md:flex-row md:items-center">
+          <div className="flex-1">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--b-accent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--b-sur-accent)]">{a.factureBadge}</span>
+            <h2 className="font-display mt-4 text-3xl font-semibold tracking-[-0.02em] text-neutral-950 sm:text-4xl">{a.factureTitre}</h2>
+            <p className="mt-3 max-w-2xl text-neutral-600">{a.factureTexte}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {a.facturePuces.map((p) => (
+                <span key={p} className="rounded-full border border-[var(--b-ligne)] bg-white px-3 py-1 text-xs font-medium text-neutral-700">{p}</span>
+              ))}
+            </div>
+          </div>
+          <Link href={facture} className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--b-primaire)] px-6 py-3 font-semibold text-[var(--b-sur-primaire)] shadow-[0_8px_24px_-8px_var(--b-primaire)] transition hover:-translate-y-0.5 md:self-center">
+            {t.commun.creerFacture}
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </Link>
         </div>
       </section>
 
