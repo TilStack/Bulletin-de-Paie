@@ -92,12 +92,12 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
           </Link>
           <div className="hidden items-center gap-0.5 text-sm text-neutral-600 lg:flex xl:gap-1">
             <Link href={demo} className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.demo}</Link>
-            <Link href={facture} className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.factures}</Link>
             <a href="#fonctionnalites" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.fonctionnalites}</a>
             <a href="#modeles" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.modeles}</a>
             <a href="#etapes" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.etapes}</a>
             <a href="#tarifs" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.tarifs}</a>
             <a href="#faq" className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.faq}</a>
+            <Link href={facture} className="rounded-full px-3 py-2 hover:text-neutral-900 xl:px-3.5">{a.nav.factures}</Link>
           </div>
           <Reglages className="ml-auto hidden min-[400px]:flex" />
           <a href={DEPOT} className="hidden rounded-full border border-neutral-200 px-3.5 py-2 text-sm text-neutral-700 hover:border-neutral-400 lg:inline-flex">GitHub</a>
@@ -107,12 +107,12 @@ export default async function Accueil({ params }: PageProps<"/[lang]">) {
           <MenuMobile
             liens={[
               { href: demo, label: a.nav.demo },
-              { href: facture, label: a.nav.factures },
               { href: "#fonctionnalites", label: a.nav.fonctionnalites },
               { href: "#modeles", label: a.nav.modeles },
               { href: "#etapes", label: a.nav.etapes },
               { href: "#tarifs", label: a.nav.tarifs },
               { href: "#faq", label: a.nav.faq },
+              { href: facture, label: a.nav.factures },
             ]}
             github={DEPOT}
             creer={{ href: creer, label: t.commun.creerBulletin }}
